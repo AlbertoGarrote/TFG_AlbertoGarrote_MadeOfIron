@@ -3,11 +3,25 @@ using UnityEngine.InputSystem;
 
 public class BuildingSelectionManager : MonoBehaviour
 {
+    public static BuildingSelectionManager Instance { get; private set; }
+
     [Header("Configuración de Selección")]
     public LayerMask buildingLayer;
     public Material selectedMaterial; // Opcional: Material Morado para aplicar
 
     private BuildingObject currentSelectedBuilding;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        ServiceLocator.Register(this);
+    }
 
     private void Start()
     {
@@ -21,6 +35,12 @@ public class BuildingSelectionManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (Instance == this)
+        {
+            ServiceLocator.Unregister<BuildingSelectionManager>();
+            Instance = null;
+        }
+
         var gameManager = ServiceLocator.Get<GameManager>();
         if (gameManager != null)
         {
@@ -41,7 +61,7 @@ public class BuildingSelectionManager : MonoBehaviour
     {
         // Solo permitir selección si estamos estrictamente en MODO EXPLORACIÓN
         var gameManager = ServiceLocator.Get<GameManager>();
-        if (gameManager != null && gameManager.IsEditing()) return;
+        if (gameManager != null && !gameManager.IsExploring()) return;
 
         var mouse = Mouse.current;
         if (mouse == null) return;
@@ -77,9 +97,15 @@ public class BuildingSelectionManager : MonoBehaviour
                 // Deseleccionar el anterior
                 DeselectCurrent();
 
-                // Seleccionar el nuevo
+                // Seleccionar el nuevo y notificar a UIManager para mostrar el botón "Recolocar"
                 currentSelectedBuilding = clickedBuilding;
                 currentSelectedBuilding.SetSelected(true, selectedMaterial);
+
+                var uiManager = ServiceLocator.Get<UIManager>();
+                if (uiManager != null)
+                {
+                    uiManager.SetSelectedBuildingForRelocation(currentSelectedBuilding);
+                }
             }
             else
             {
@@ -99,6 +125,12 @@ public class BuildingSelectionManager : MonoBehaviour
         {
             currentSelectedBuilding.SetSelected(false);
             currentSelectedBuilding = null;
+        }
+
+        var uiManager = ServiceLocator.Get<UIManager>();
+        if (uiManager != null)
+        {
+            uiManager.ClearSelectedBuildingForRelocation();
         }
     }
 }

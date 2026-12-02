@@ -23,7 +23,7 @@ public class GameManager : MonoBehaviour
     public Dictionary<string, int> tropasSeleccionadasParaAtaque = new Dictionary<string, int>();
 
     public event Action<BaseState> OnStateChanged;
-    public event Action<int> OnResourcesChanged; // Para refrescar la UI de recursos
+    public event Action<int> OnResourcesChanged;
 
     private void Awake()
     {
@@ -62,10 +62,6 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(buildSceneName);
     }
 
-    // ==========================================
-    // GESTIÓN DE RECURSOS Y DATOS VINCULADOS AL JUGADOR
-    // ==========================================
-
     private AccountManager GetAccountManager()
     {
         return ServiceLocator.Get<AccountManager>();
@@ -78,7 +74,31 @@ public class GameManager : MonoBehaviour
         {
             return accManager.CurrentPlayerData.recursos;
         }
-        return 500; // Valor por defecto si no hay sesión
+        return 500;
+    }
+
+    public bool ConsumirRecursos(int cantidad)
+    {
+        if (cantidad < 0) return false;
+        if (cantidad == 0) return true;
+
+        var accManager = GetAccountManager();
+        if (accManager == null || accManager.CurrentPlayerData == null)
+        {
+            Debug.LogWarning("[GameManager] No se pueden consumir recursos: No hay PlayerData activo.");
+            return false;
+        }
+
+        if (accManager.CurrentPlayerData.recursos < cantidad)
+        {
+            Debug.LogWarning($"[GameManager] Recursos insuficientes. Tienes {accManager.CurrentPlayerData.recursos}, cuesta {cantidad}.");
+            return false;
+        }
+
+        accManager.CurrentPlayerData.recursos -= cantidad;
+        accManager.SaveCurrentPlayerData();
+        OnResourcesChanged?.Invoke(accManager.CurrentPlayerData.recursos);
+        return true;
     }
 
     public void AñadirRecursos(int cantidad)
@@ -89,8 +109,6 @@ public class GameManager : MonoBehaviour
         if (accManager != null && accManager.CurrentPlayerData != null)
         {
             accManager.CurrentPlayerData.recursos += cantidad;
-
-            // Guardamos automáticamente en el JSON del usuario
             accManager.SaveCurrentPlayerData();
 
             int totalActual = accManager.CurrentPlayerData.recursos;
@@ -103,7 +121,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Métodos útiles para consultar Nivel y Experiencia del jugador actual
     public int GetPlayerLevel()
     {
         var accManager = GetAccountManager();

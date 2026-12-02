@@ -1,6 +1,7 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections.Generic;
 
 public class GridPlacementManager : MonoBehaviour
 {
@@ -18,12 +19,22 @@ public class GridPlacementManager : MonoBehaviour
     public List<BuildingItemSO> buildingCatalog = new List<BuildingItemSO>();
 
     [Header("Materiales para la Vista Previa (Ghost)")]
-    public Material validPlacementMaterial;   // Material Verde Transparente
-    public Material invalidPlacementMaterial; // Material Rojo Transparente
+    public Material validPlacementMaterial;
+    public Material invalidPlacementMaterial;
 
     private BuildingItemSO selectedBuilding;
     private Transform gridContainer;
     private bool[,] occupiedCells;
+
+    // Compra al colocar: unidades restantes del cupo disponible para este lote
+    private int purchaseRemainingToPlace = 0;
+
+    // Cola de edificios retirados para recolocar: buildingId -> cantidad pendiente
+    private readonly Dictionary<string, int> pendingRelocations = new Dictionary<string, int>();
+    private bool currentPlacementFromRelocation = false;
+
+    public event Action OnPendingRelocationsChanged;
+    public event Action<int, BuildingItemSO> OnPurchasePlacementChanged;
 
     // Control del Ghost/Preview
     private GameObject ghostContainer;
@@ -40,7 +51,6 @@ public class GridPlacementManager : MonoBehaviour
     [Tooltip("Largo de la zona prohibida en celdas")]
     public int spawnBlockLength = 25;
 
-    // Visualizador de la zona bloqueada
     private GameObject spawnBlockVisualContainer;
 
     private void Awake()
@@ -52,13 +62,12 @@ public class GridPlacementManager : MonoBehaviour
         }
 
         Instance = this;
-
-        // Registrar este manager en el Service Locator antes de que empiece cualquier Start()
         ServiceLocator.Register(this);
 
         GameObject containerObj = new GameObject("PlacedObjectsContainer");
         gridContainer = containerObj.transform;
         occupiedCells = new bool[gridWidth, gridLength];
+        Debug.Log("[DEBUG GridPlacementManager] Awake completado y registrado en ServiceLocator.");
     }
 
     private void OnDestroy()
@@ -71,20 +80,199 @@ public class GridPlacementManager : MonoBehaviour
 
     void Start()
     {
-        // Crear materiales por defecto en tiempo de ejecución si no se han asignado en el Inspector
         CreateDefaultMaterialsIfNeeded();
 
-        // BLOQUEAR LA ZONA DE SPAWN DE TROPAS
         if (restrictSpawnArea)
         {
             BloquearZonaSpawn();
-            CreateSpawnBlockVisual(); // <--- Creamos los bloques visuales de aviso
+            CreateSpawnBlockVisual();
+        }
+        Debug.Log($"[DEBUG GridPlacementManager] Start completado. Catálogo: {buildingCatalog.Count} edificios.");
+    }
+
+    public static string GetBuildingKey(BuildingItemSO buildingSO)
+    {
+        if (buildingSO == null) return string.Empty;
+        return !string.IsNullOrEmpty(buildingSO.buildingId) ? buildingSO.buildingId : buildingSO.name;
+    }
+
+    public int GetPlacedCount(BuildingItemSO buildingSO)
+    {
+        if (buildingSO == null || gridContainer == null) return 0;
+        string targetKey = GetBuildingKey(buildingSO);
+        int count = 0;
+
+        foreach (Transform child in gridContainer)
+        {
+            BuildingObject bObj = child.GetComponent<BuildingObject>();
+            if (bObj != null && bObj.buildingData != null)
+            {
+                if (GetBuildingKey(bObj.buildingData) == targetKey)
+                {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    public int GetPendingRelocationCount(BuildingItemSO buildingSO)
+    {
+        if (buildingSO == null) return 0;
+        string key = GetBuildingKey(buildingSO);
+        return pendingRelocations.TryGetValue(key, out int count) ? count : 0;
+    }
+
+    public int GetTotalOwnedCount(BuildingItemSO buildingSO)
+    {
+        return GetPlacedCount(buildingSO) + GetPendingRelocationCount(buildingSO);
+    }
+
+    public bool IsPlacingPurchasedBatch() => purchaseRemainingToPlace > 0;
+    public int GetPurchasedRemainingCount() => purchaseRemainingToPlace;
+
+    public bool HasPendingRelocations()
+    {
+        foreach (var kvp in pendingRelocations)
+        {
+            if (kvp.Value > 0) return true;
+        }
+        return false;
+    }
+
+    public Dictionary<BuildingItemSO, int> GetPendingRelocationsSnapshot()
+    {
+        Dictionary<BuildingItemSO, int> result = new Dictionary<BuildingItemSO, int>();
+        foreach (var item in buildingCatalog)
+        {
+            if (item == null) continue;
+            int count = GetPendingRelocationCount(item);
+            if (count > 0)
+            {
+                result[item] = count;
+            }
+        }
+        return result;
+    }
+
+    // ==========================================
+    // COMPRA AL COLOCAR
+    // ==========================================
+
+    public void BeginPurchasePlacementQueue(BuildingItemSO buildingSO, int maxQuantityToPlace)
+    {
+        Debug.Log($"[DEBUG GridPlacementManager] BeginPurchasePlacementQueue -> Edificio: {(buildingSO != null ? buildingSO.buildingName : "NULL")}, Cantidad: {maxQuantityToPlace}");
+        if (buildingSO == null || maxQuantityToPlace <= 0)
+        {
+            Debug.LogWarning("[DEBUG GridPlacementManager] BeginPurchasePlacementQueue abortado: buildingSO nulo o cantidad <= 0.");
+            return;
+        }
+        if (HasPendingRelocations())
+        {
+            Debug.LogWarning("[GridPlacementManager] Termina de recolocar tus edificios pendientes antes de comprar.");
+            return;
         }
 
-        // Seleccionar el primer edificio si existe
-        if (buildingCatalog.Count > 0 && buildingCatalog[0] != null)
+        selectedBuilding = buildingSO;
+        purchaseRemainingToPlace = maxQuantityToPlace;
+        currentPlacementFromRelocation = false;
+
+        RebuildGhost();
+        Debug.Log($"[DEBUG GridPlacementManager] Ghost creado: {(ghostContainer != null)}");
+        OnPurchasePlacementChanged?.Invoke(purchaseRemainingToPlace, selectedBuilding);
+    }
+
+    private void ExitPurchasePlacementToExploration(bool saveBase)
+    {
+        Debug.Log($"[DEBUG GridPlacementManager] ExitPurchasePlacementToExploration(saveBase={saveBase})");
+        purchaseRemainingToPlace = 0;
+        selectedBuilding = null;
+        DestroyGhost();
+        OnPurchasePlacementChanged?.Invoke(0, null);
+
+        if (saveBase)
         {
-            SelectBuildingIndex(0);
+            var saveLoad = ServiceLocator.Get<GridSaveLoadManager>();
+            if (saveLoad != null) saveLoad.GuardarBaseDelUsuario();
+        }
+
+        var gameManager = ServiceLocator.Get<GameManager>();
+        if (gameManager != null)
+        {
+            gameManager.ChangeState(BaseState.Exploration);
+        }
+    }
+
+    // ==========================================
+    // RECOLOCACIÓN
+    // ==========================================
+
+    public void StartRelocatingBuilding(BuildingObject buildingObj)
+    {
+        Debug.Log($"[DEBUG GridPlacementManager] StartRelocatingBuilding -> {(buildingObj != null ? buildingObj.name : "NULL")}");
+        if (buildingObj == null || buildingObj.buildingData == null)
+        {
+            Debug.LogWarning("[DEBUG GridPlacementManager] StartRelocatingBuilding abortado: buildingObj o buildingData nulo.");
+            return;
+        }
+        if (IsPlacingPurchasedBatch())
+        {
+            Debug.LogWarning("[DEBUG GridPlacementManager] StartRelocatingBuilding bloqueado: colocando lote de compra.");
+            return;
+        }
+
+        BuildingItemSO data = buildingObj.buildingData;
+        string key = GetBuildingKey(data);
+
+        MarkCellsOccupied(buildingObj.gridX, buildingObj.gridZ, data.width, data.length, false);
+        Destroy(buildingObj.gameObject);
+
+        if (!pendingRelocations.ContainsKey(key))
+        {
+            pendingRelocations[key] = 0;
+        }
+        pendingRelocations[key]++;
+
+        Debug.Log($"[DEBUG GridPlacementManager] Edificio '{data.buildingName}' añadido a pendientes ({pendingRelocations[key]}).");
+        OnPendingRelocationsChanged?.Invoke();
+    }
+
+    public void SelectRelocationBuilding(BuildingItemSO buildingSO)
+    {
+        int pendingCount = GetPendingRelocationCount(buildingSO);
+        Debug.Log($"[DEBUG GridPlacementManager] SelectRelocationBuilding -> {(buildingSO != null ? buildingSO.buildingName : "NULL")}, Pendientes: {pendingCount}");
+        if (buildingSO == null || pendingCount <= 0) return;
+
+        var gameManager = ServiceLocator.Get<GameManager>();
+        if (gameManager != null && !gameManager.IsEditing())
+        {
+            Debug.Log("[DEBUG GridPlacementManager] Cambiando estado a Editing para recolocar.");
+            gameManager.ChangeState(BaseState.Editing);
+        }
+
+        selectedBuilding = buildingSO;
+        currentPlacementFromRelocation = true;
+        RebuildGhost();
+        Debug.Log($"[DEBUG GridPlacementManager] Modo recolocación activo para '{selectedBuilding.buildingName}'. Ghost={(ghostContainer != null)}");
+    }
+
+    private void ConsumeOnePendingRelocation(BuildingItemSO buildingSO)
+    {
+        if (buildingSO == null) return;
+        string key = GetBuildingKey(buildingSO);
+        if (pendingRelocations.TryGetValue(key, out int count) && count > 0)
+        {
+            count--;
+            if (count <= 0)
+            {
+                pendingRelocations.Remove(key);
+            }
+            else
+            {
+                pendingRelocations[key] = count;
+            }
+            Debug.Log($"[DEBUG GridPlacementManager] Consumido 1 pendiente de '{buildingSO.buildingName}'. Restantes: {Mathf.Max(0, count)}");
+            OnPendingRelocationsChanged?.Invoke();
         }
     }
 
@@ -95,7 +283,6 @@ public class GridPlacementManager : MonoBehaviour
         spawnBlockVisualContainer = new GameObject("SpawnBlockVisualContainer");
         spawnBlockVisualContainer.transform.SetParent(transform);
 
-        // Creamos pequeños cubos planos (o marcadores) sobre cada celda bloqueada
         for (int x = spawnBlockStartX; x < spawnBlockStartX + spawnBlockWidth; x++)
         {
             for (int z = spawnBlockStartZ; z < spawnBlockStartZ + spawnBlockLength; z++)
@@ -104,27 +291,25 @@ public class GridPlacementManager : MonoBehaviour
                 {
                     Vector3 pos = new Vector3(
                         (x * cellSize) + (cellSize / 2.0f),
-                        0.02f, // Ligeramente por encima del suelo para que no parpadee (z-fighting)
+                        0.02f,
                         (z * cellSize) + (cellSize / 2.0f)
                     );
 
                     GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
                     marker.transform.SetParent(spawnBlockVisualContainer.transform);
                     marker.transform.position = pos;
-                    marker.transform.localScale = new Vector3(cellSize * 0.95f, 0.05f, cellSize * 0.95f); // Muy plano
+                    marker.transform.localScale = new Vector3(cellSize * 0.95f, 0.05f, cellSize * 0.95f);
 
-                    // Desactivar collider para que no moleste con los rayos del ratón
                     if (marker.TryGetComponent<Collider>(out Collider col))
                     {
                         Destroy(col);
                     }
 
-                    // Pintarlo de rojo semitransparente de advertencia
                     Renderer rend = marker.GetComponent<Renderer>();
                     if (rend != null)
                     {
                         Material warningMat = new Material(Shader.Find("Standard"));
-                        warningMat.color = new Color(1f, 0f, 0f, 0.35f); // Rojo translúcido
+                        warningMat.color = new Color(1f, 0f, 0f, 0.35f);
                         SetMaterialTransparent(warningMat);
                         rend.material = warningMat;
                     }
@@ -132,7 +317,6 @@ public class GridPlacementManager : MonoBehaviour
             }
         }
 
-        // Dejarlo oculto por defecto hasta comprobar el modo edición
         spawnBlockVisualContainer.SetActive(false);
     }
 
@@ -142,21 +326,18 @@ public class GridPlacementManager : MonoBehaviour
         {
             for (int z = spawnBlockStartZ; z < spawnBlockStartZ + spawnBlockLength; z++)
             {
-                // Comprobamos que esté dentro de los límites del grid para evitar errores de índice
                 if (x >= 0 && x < gridWidth && z >= 0 && z < gridLength)
                 {
-                    occupiedCells[x, z] = true; // Marcamos la celda como ocupada permanentemente
+                    occupiedCells[x, z] = true;
                 }
             }
         }
-        Debug.Log($"[GridPlacementManager] Zona de spawn bloqueada en coordenadas ({spawnBlockStartX}, {spawnBlockStartZ}) de tamaño {spawnBlockWidth}x{spawnBlockLength}.");
     }
 
     void Update()
     {
         bool isEditing = GameManager.Instance == null || GameManager.Instance.IsEditing();
 
-        // Controlar la visibilidad de la zona bloqueada según el modo edición
         if (spawnBlockVisualContainer != null)
         {
             if (spawnBlockVisualContainer.activeSelf != isEditing)
@@ -165,9 +346,15 @@ public class GridPlacementManager : MonoBehaviour
             }
         }
 
-        // Si no estamos en modo Edición, destruir la vista previa del fantasma si existe y salir
         if (!isEditing)
         {
+            if (selectedBuilding != null || ghostContainer != null)
+            {
+                Debug.Log("[DEBUG GridPlacementManager] Update: no estamos en Editing, limpiando ghost y selectedBuilding.");
+            }
+            purchaseRemainingToPlace = 0;
+            currentPlacementFromRelocation = false;
+            selectedBuilding = null;
             DestroyGhost();
             return;
         }
@@ -177,17 +364,19 @@ public class GridPlacementManager : MonoBehaviour
 
         if (keyboard == null || mouse == null) return;
 
-        if (keyboard.spaceKey.wasPressedThisFrame) ClearGrid();
+        if (keyboard.spaceKey.wasPressedThisFrame && !HasPendingRelocations() && !IsPlacingPurchasedBatch())
+        {
+            ClearGrid();
+        }
 
-        // Actualizar la posición y estado del Ghost en cada frame
         UpdateGhostPreview(mouse.position.ReadValue());
 
-        // Clic izquierdo para colocar el objeto
         if (mouse.leftButton.wasPressedThisFrame)
         {
             if (UnityEngine.EventSystems.EventSystem.current != null &&
                 UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
             {
+                Debug.Log("[DEBUG GridPlacementManager] Clic izquierdo ignorado porque está sobre UI.");
                 return;
             }
 
@@ -197,12 +386,15 @@ public class GridPlacementManager : MonoBehaviour
 
     public void SelectBuildingIndex(int index)
     {
+        if (IsPlacingPurchasedBatch() || HasPendingRelocations())
+        {
+            return;
+        }
+
         if (index >= 0 && index < buildingCatalog.Count)
         {
             selectedBuilding = buildingCatalog[index];
-            Debug.Log($"[PlacementManager] Cambiado a: {selectedBuilding.buildingName} ({selectedBuilding.width}x{selectedBuilding.length})");
-
-            // Recrear la vista previa para ajustar las dimensiones del nuevo edificio seleccionado
+            currentPlacementFromRelocation = false;
             RebuildGhost();
         }
         else
@@ -210,10 +402,6 @@ public class GridPlacementManager : MonoBehaviour
             Debug.LogWarning($"[PlacementManager] Índice {index} fuera de rango.");
         }
     }
-
-    // ==========================================
-    // SISTEMA DE VISTA PREVIA (GHOST/PREVIEW)
-    // ==========================================
 
     private void RebuildGhost()
     {
@@ -227,7 +415,6 @@ public class GridPlacementManager : MonoBehaviour
         int width = selectedBuilding.width;
         int length = selectedBuilding.length;
 
-        // Rellenar con bloques semitransparentes para representar la huella del edificio
         for (int x = 0; x < width; x++)
         {
             for (int z = 0; z < length; z++)
@@ -243,7 +430,6 @@ public class GridPlacementManager : MonoBehaviour
                 ghostCube.transform.localPosition = localPos;
                 ghostCube.transform.localScale = Vector3.one * (cellSize * 0.98f);
 
-                // Desactivar el Collider para que los Raycasts de colocación no impacten contra el propio Ghost
                 if (ghostCube.TryGetComponent<Collider>(out Collider col))
                 {
                     Destroy(col);
@@ -262,6 +448,12 @@ public class GridPlacementManager : MonoBehaviour
     {
         if (ghostContainer == null || selectedBuilding == null) return;
 
+        if (Camera.main == null)
+        {
+            Debug.LogWarning("[DEBUG GridPlacementManager] Camera.main es NULL en UpdateGhostPreview.");
+            return;
+        }
+
         Ray ray = Camera.main.ScreenPointToRay(mouseScreenPosition);
         RaycastHit hit;
 
@@ -275,10 +467,8 @@ public class GridPlacementManager : MonoBehaviour
             Vector2Int gridCoord = GetGridCoordinates(hit.point, width, length);
             bool canPlace = CanPlaceObject(gridCoord.x, gridCoord.y, width, length);
 
-            // Posicionar el contenedor Ghost en el origen de las coordenadas en la cuadrícula
             ghostContainer.transform.position = new Vector3(gridCoord.x * cellSize, 0f, gridCoord.y * cellSize);
 
-            // Aplicar material Verde o Rojo según si el espacio está disponible o bloqueado
             Material targetMaterial = canPlace ? validPlacementMaterial : invalidPlacementMaterial;
             foreach (Renderer rend in ghostRenderers)
             {
@@ -287,7 +477,6 @@ public class GridPlacementManager : MonoBehaviour
         }
         else
         {
-            // Ocultar si el ratón está fuera del suelo
             if (ghostContainer.activeSelf) ghostContainer.SetActive(false);
         }
     }
@@ -304,18 +493,17 @@ public class GridPlacementManager : MonoBehaviour
 
     private void CreateDefaultMaterialsIfNeeded()
     {
-        // Si no se asignan en el Inspector, creamos materiales estándar con transparencia en tiempo de ejecución
         if (validPlacementMaterial == null)
         {
             validPlacementMaterial = new Material(Shader.Find("Standard"));
-            validPlacementMaterial.color = new Color(0f, 1f, 0f, 0.4f); // Verde semitransparente
+            validPlacementMaterial.color = new Color(0f, 1f, 0f, 0.4f);
             SetMaterialTransparent(validPlacementMaterial);
         }
 
         if (invalidPlacementMaterial == null)
         {
             invalidPlacementMaterial = new Material(Shader.Find("Standard"));
-            invalidPlacementMaterial.color = new Color(1f, 0f, 0f, 0.4f); // Rojo semitransparente
+            invalidPlacementMaterial.color = new Color(1f, 0f, 0f, 0.4f);
             SetMaterialTransparent(invalidPlacementMaterial);
         }
     }
@@ -332,13 +520,16 @@ public class GridPlacementManager : MonoBehaviour
         mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
     }
 
-    // ==========================================
-    // LÓGICA DE COLOCACIÓN Y MUNDOS
-    // ==========================================
-
     void TryPlaceObject(Vector2 mouseScreenPosition)
     {
+        Debug.Log($"[DEBUG GridPlacementManager] TryPlaceObject -> selectedBuilding: {(selectedBuilding != null ? selectedBuilding.buildingName : "NULL")}, purchaseRemaining: {purchaseRemainingToPlace}, fromRelocation: {currentPlacementFromRelocation}");
         if (selectedBuilding == null) return;
+
+        if (Camera.main == null)
+        {
+            Debug.LogWarning("[DEBUG GridPlacementManager] Camera.main es NULL en TryPlaceObject.");
+            return;
+        }
 
         Ray ray = Camera.main.ScreenPointToRay(mouseScreenPosition);
         RaycastHit hit;
@@ -350,30 +541,108 @@ public class GridPlacementManager : MonoBehaviour
 
             Vector2Int gridCoord = GetGridCoordinates(hit.point, width, length);
 
-            if (CanPlaceObject(gridCoord.x, gridCoord.y, width, length))
+            if (!CanPlaceObject(gridCoord.x, gridCoord.y, width, length))
             {
-                if (selectedBuilding.prefab != null)
-                {
-                    Vector3 worldPos = CalculateWorldPosition(gridCoord.x, gridCoord.y, width, length);
-                    GameObject newObject = Instantiate(selectedBuilding.prefab, worldPos, Quaternion.identity);
-                    newObject.transform.SetParent(gridContainer);
+                Debug.LogWarning($"[Placement] Espacio ocupado o fuera de límites en ({gridCoord.x}, {gridCoord.y}).");
+                return;
+            }
 
-                    BuildingObject buildingComp = newObject.AddComponent<BuildingObject>();
-                    buildingComp.Initialize(selectedBuilding, gridCoord.x, gridCoord.y);
-                }
-                else
-                {
-                    SpawnTemporaryCubes(gridCoord.x, gridCoord.y, width, length);
-                }
+            BuildingItemSO placedType = selectedBuilding;
+            bool isPurchasing = purchaseRemainingToPlace > 0;
 
-                MarkCellsOccupied(gridCoord.x, gridCoord.y, width, length, true);
-                UpdateGhostPreview(mouseScreenPosition);
+            if (isPurchasing)
+            {
+                var gameManager = GameManager.Instance;
+                if (gameManager == null || !gameManager.ConsumirRecursos(placedType.cost))
+                {
+                    Debug.LogWarning("[GridPlacementManager] No hay suficientes recursos para colocar este edificio.");
+                    ExitPurchasePlacementToExploration(saveBase: true);
+                    return;
+                }
+            }
+
+            if (placedType.prefab != null)
+            {
+                Vector3 worldPos = CalculateWorldPosition(gridCoord.x, gridCoord.y, width, length);
+                GameObject newObject = Instantiate(placedType.prefab, worldPos, Quaternion.identity);
+                newObject.transform.SetParent(gridContainer);
+
+                BuildingObject buildingComp = newObject.AddComponent<BuildingObject>();
+                buildingComp.Initialize(placedType, gridCoord.x, gridCoord.y);
             }
             else
             {
-                Debug.LogWarning("[Placement] Espacio ocupado o fuera de límites.");
+                SpawnTemporaryCubes(gridCoord.x, gridCoord.y, width, length);
+            }
+
+            MarkCellsOccupied(gridCoord.x, gridCoord.y, width, length, true);
+            Debug.Log($"[DEBUG GridPlacementManager] Colocado '{placedType.buildingName}' en ({gridCoord.x}, {gridCoord.y}).");
+
+            if (isPurchasing)
+            {
+                purchaseRemainingToPlace--;
+                OnPurchasePlacementChanged?.Invoke(purchaseRemainingToPlace, placedType);
+
+                if (purchaseRemainingToPlace > 0)
+                {
+                    RebuildGhost();
+                    UpdateGhostPreview(mouseScreenPosition);
+                }
+                else
+                {
+                    ExitPurchasePlacementToExploration(saveBase: true);
+                }
+                return;
+            }
+
+            if (currentPlacementFromRelocation)
+            {
+                ConsumeOnePendingRelocation(placedType);
+
+                int remainingOfThisType = GetPendingRelocationCount(placedType);
+                if (remainingOfThisType > 0)
+                {
+                    RebuildGhost();
+                    UpdateGhostPreview(mouseScreenPosition);
+                }
+                else
+                {
+                    BuildingItemSO nextPending = FindNextPendingBuilding();
+                    if (nextPending != null)
+                    {
+                        SelectRelocationBuilding(nextPending);
+                        UpdateGhostPreview(mouseScreenPosition);
+                    }
+                    else
+                    {
+                        currentPlacementFromRelocation = false;
+                        selectedBuilding = null;
+                        DestroyGhost();
+                        var saveLoad = ServiceLocator.Get<GridSaveLoadManager>();
+                        if (saveLoad != null) saveLoad.GuardarBaseDelUsuario();
+                    }
+                }
+                return;
+            }
+
+            UpdateGhostPreview(mouseScreenPosition);
+        }
+        else
+        {
+            Debug.LogWarning("[DEBUG GridPlacementManager] Raycast no impactó en groundLayer al intentar colocar.");
+        }
+    }
+
+    private BuildingItemSO FindNextPendingBuilding()
+    {
+        foreach (var item in buildingCatalog)
+        {
+            if (item != null && GetPendingRelocationCount(item) > 0)
+            {
+                return item;
             }
         }
+        return null;
     }
 
     void SpawnTemporaryCubes(int startX, int startZ, int width, int length)
@@ -398,7 +667,6 @@ public class GridPlacementManager : MonoBehaviour
             }
         }
 
-        // Inicializamos el componente en el objeto PADRE con las coordenadas iniciales exactas
         BuildingObject buildingComp = buildingGroup.AddComponent<BuildingObject>();
         buildingComp.Initialize(selectedBuilding, startX, startZ);
     }
@@ -450,14 +718,12 @@ public class GridPlacementManager : MonoBehaviour
             Destroy(gridContainer.GetChild(i).gameObject);
         }
         occupiedCells = new bool[gridWidth, gridLength];
+        pendingRelocations.Clear();
+        OnPendingRelocationsChanged?.Invoke();
 
-        // Refrescar el preview
         var mouse = Mouse.current;
         if (mouse != null) UpdateGhostPreview(mouse.position.ReadValue());
     }
-
-
-    // METODOS DE EXPORTACIÓN E IMPORTACIÓN
 
     public GridSaveData ExportGridState()
     {
@@ -472,9 +738,7 @@ public class GridPlacementManager : MonoBehaviour
             {
                 PlacedBuildingData data = new PlacedBuildingData
                 {
-                    buildingId = string.IsNullOrEmpty(buildingObj.buildingData.buildingId)
-                                   ? buildingObj.buildingData.name
-                                   : buildingObj.buildingData.buildingId,
+                    buildingId = GetBuildingKey(buildingObj.buildingData),
                     gridX = buildingObj.gridX,
                     gridZ = buildingObj.gridZ
                 };

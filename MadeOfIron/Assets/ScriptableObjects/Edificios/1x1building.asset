@@ -20,5 +20,11 @@ MonoBehaviour:
   ignoraPorcentajeDestruccion: 1
   maxHealth: 300
   prefab: {fileID: 4890473729600537933, guid: aed3ee30da57c2c41b657883dc74a838, type: 3}
-  cost: 100
+  cost: 10
+  requiredLevel: 1
+  limitsByLevel:
+  - minPlayerLevel: 1
+    maxCount: 2
+  - minPlayerLevel: 2
+    maxCount: 5
   buildTimeSeconds: 10

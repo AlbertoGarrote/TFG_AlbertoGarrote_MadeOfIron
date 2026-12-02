@@ -1,4 +1,15 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+
+[Serializable]
+public struct LevelLimitRule
+{
+    [Tooltip("Nivel mínimo del jugador para aplicar este límite")]
+    public int minPlayerLevel;
+    [Tooltip("Cantidad máxima permitida de este edificio a partir de este nivel")]
+    public int maxCount;
+}
 
 [CreateAssetMenu(fileName = "NewBuildingItem", menuName = "Grid System/Building Item")]
 public class BuildingItemSO : ScriptableObject
@@ -6,11 +17,11 @@ public class BuildingItemSO : ScriptableObject
     [Header("Información Básica")]
     public string buildingId;
     public string buildingName = "Nuevo Edificio";
-    public Sprite icon; // Para mostrar en la tienda UI
+    public Sprite icon;
 
     [Header("Dimensiones en Cuadrícula")]
-    public int width = 1;  // Eje X
-    public int length = 1; // Eje Z
+    public int width = 1;
+    public int length = 1;
 
     [Header("Configuración de Batalla")]
     public bool ignoraPorcentajeDestruccion = false;
@@ -21,7 +32,40 @@ public class BuildingItemSO : ScriptableObject
     [Header("Modelo 3D")]
     public GameObject prefab;
 
-    [Header("Recursos y Costes (Futuro)")]
+    [Header("Tienda, Nivel y Límites")]
     public int cost = 100;
+    public int requiredLevel = 1;
+    [Tooltip("Define cuántas unidades de este edificio se pueden tener según el nivel del jugador")]
+    public List<LevelLimitRule> limitsByLevel = new List<LevelLimitRule>
+    {
+        new LevelLimitRule { minPlayerLevel = 1, maxCount = 2 }
+    };
     public float buildTimeSeconds = 10f;
+
+    public bool IsUnlockedForLevel(int playerLevel)
+    {
+        return playerLevel >= requiredLevel;
+    }
+
+    public int GetMaxAllowedForLevel(int playerLevel)
+    {
+        if (playerLevel < requiredLevel) return 0;
+
+        int maxAllowed = 0;
+        bool matchedAny = false;
+
+        foreach (var rule in limitsByLevel)
+        {
+            if (playerLevel >= rule.minPlayerLevel)
+            {
+                if (!matchedAny || rule.maxCount > maxAllowed)
+                {
+                    maxAllowed = rule.maxCount;
+                    matchedAny = true;
+                }
+            }
+        }
+
+        return matchedAny ? maxAllowed : 1;
+    }
 }

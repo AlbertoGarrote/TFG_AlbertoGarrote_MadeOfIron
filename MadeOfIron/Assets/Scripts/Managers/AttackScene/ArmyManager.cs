@@ -24,10 +24,7 @@ public class ArmyManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (ServiceLocator.Get<ArmyManager>() == this)
-        {
-            ServiceLocator.Unregister<ArmyManager>();
-        }
+        ServiceLocator.Unregister<ArmyManager>();
     }
 
     // Método para aumentar la cantidad de un tipo de tropa (Asociar al botón +)
@@ -60,6 +57,8 @@ public class ArmyManager : MonoBehaviour
         {
             tropa.textoContador.text = tropa.cantidadActual.ToString();
         }
+
+        ServiceLocator.Get<UIManager>()?.ActualizarEstadoBotonAtaque();
     }
 
     /// <summary>
