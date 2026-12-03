@@ -25,7 +25,6 @@ public class BuildingSelectionManager : MonoBehaviour
 
     private void Start()
     {
-        // Suscribirse a cambios de estado mediante el ServiceLocator
         var gameManager = ServiceLocator.Get<GameManager>();
         if (gameManager != null)
         {
@@ -50,7 +49,6 @@ public class BuildingSelectionManager : MonoBehaviour
 
     private void HandleStateChanged(BaseState state)
     {
-        // Si salimos de Exploración, quitamos cualquier selección activa
         if (state != BaseState.Exploration)
         {
             DeselectCurrent();
@@ -59,7 +57,6 @@ public class BuildingSelectionManager : MonoBehaviour
 
     private void Update()
     {
-        // Solo permitir selección si estamos estrictamente en MODO EXPLORACIÓN
         var gameManager = ServiceLocator.Get<GameManager>();
         if (gameManager != null && !gameManager.IsExploring()) return;
 
@@ -68,7 +65,6 @@ public class BuildingSelectionManager : MonoBehaviour
 
         if (mouse.leftButton.wasPressedThisFrame)
         {
-            // Ignorar clics sobre elementos de la interfaz de usuario (UI)
             if (UnityEngine.EventSystems.EventSystem.current != null &&
                 UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
             {
@@ -81,23 +77,25 @@ public class BuildingSelectionManager : MonoBehaviour
 
     private void TrySelectBuilding(Vector2 mouseScreenPos)
     {
+        if (Camera.main == null) return;
+
         Ray ray = Camera.main.ScreenPointToRay(mouseScreenPos);
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, 1000f))
+        bool hasHit = buildingLayer.value != 0
+            ? Physics.Raycast(ray, out hit, 1000f, buildingLayer)
+            : Physics.Raycast(ray, out hit, 1000f);
+
+        if (hasHit)
         {
-            // Buscar si el objeto impactado o alguno de sus padres tiene el componente BuildingObject
             BuildingObject clickedBuilding = hit.collider.GetComponentInParent<BuildingObject>();
 
             if (clickedBuilding != null)
             {
-                // Si hacemos clic en el mismo edificio seleccionado, no hacemos nada
                 if (currentSelectedBuilding == clickedBuilding) return;
 
-                // Deseleccionar el anterior
                 DeselectCurrent();
 
-                // Seleccionar el nuevo y notificar a UIManager para mostrar el botón "Recolocar"
                 currentSelectedBuilding = clickedBuilding;
                 currentSelectedBuilding.SetSelected(true, selectedMaterial);
 
@@ -105,11 +103,11 @@ public class BuildingSelectionManager : MonoBehaviour
                 if (uiManager != null)
                 {
                     uiManager.SetSelectedBuildingForRelocation(currentSelectedBuilding);
+                    uiManager.SetSelectedBuildingForCollect(currentSelectedBuilding.GetComponent<ResourceGeneratorBuilding>());
                 }
             }
             else
             {
-                // Si hacemos clic en el terreno o suelo sin edificio, deseleccionamos
                 DeselectCurrent();
             }
         }
@@ -131,6 +129,7 @@ public class BuildingSelectionManager : MonoBehaviour
         if (uiManager != null)
         {
             uiManager.ClearSelectedBuildingForRelocation();
+            uiManager.ClearSelectedBuildingForCollect();
         }
     }
 }

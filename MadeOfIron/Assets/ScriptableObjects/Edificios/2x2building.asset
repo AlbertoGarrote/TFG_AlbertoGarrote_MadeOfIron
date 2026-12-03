@@ -26,3 +26,6 @@ MonoBehaviour:
   - minPlayerLevel: 1
     maxCount: 3
   buildTimeSeconds: 10
+  generaRecursos: 1
+  recursosPorSegundo: 0.5
+  capacidadMaximaRecursos: 100

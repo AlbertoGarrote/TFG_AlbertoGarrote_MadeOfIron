@@ -194,18 +194,17 @@ public class UnitController : MonoBehaviour
 
         if (unitData.projectilePrefab != null)
         {
-            // ATAQUE A DISTANCIA: Crea el proyectil y le pasa el objetivo y el daño
+            // ATAQUE A DISTANCIA: Obtiene el proyectil desde el ObjectPool registrado en ServiceLocator
             Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position + Vector3.up * 0.5f;
-            GameObject projObj = Instantiate(unitData.projectilePrefab, spawnPos, Quaternion.identity);
+            var pool = ServiceLocator.Get<ProjectilePool>();
 
-            Projectile proj = projObj.GetComponent<Projectile>();
-            if (proj != null)
+            if (pool != null)
             {
-                proj.Initialize(targetBuilding, unitData.attackDamage);
+                pool.Spawn(unitData.projectilePrefab, spawnPos, Quaternion.identity, targetBuilding, unitData.attackDamage);
             }
             else
             {
-                // Fallback por si el prefab de proyectil aún no tiene el script Projectile.cs
+                Debug.LogWarning("[UnitController] No hay ProjectilePool registrado en ServiceLocator; aplicando daño directo.");
                 AplicarDanoDirectoAlEdificio();
             }
         }

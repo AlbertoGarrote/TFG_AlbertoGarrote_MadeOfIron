@@ -42,6 +42,11 @@ public class BuildingItemSO : ScriptableObject
     };
     public float buildTimeSeconds = 10f;
 
+    [Header("Generación de Recursos")]
+    public bool generaRecursos = false;
+    [Min(0f)] public float recursosPorSegundo = 5f;
+    [Min(1)] public int capacidadMaximaRecursos = 200;
+
     public bool IsUnlockedForLevel(int playerLevel)
     {
         return playerLevel >= requiredLevel;

@@ -20,6 +20,8 @@ public class UIManager : MonoBehaviour
     public Button exitExplorationButton;
     [Tooltip("Botón que aparece en Exploración al seleccionar un edificio para recolocarlo")]
     public Button relocateSelectedButton;
+    [Tooltip("Botón que aparece en Exploración al seleccionar un edificio generador de recursos")]
+    public Button collectSelectedButton;
     [Tooltip("Botón opcional para cancelar colocación pendiente")]
     public Button cancelPurchasePlacementButton;
 
@@ -39,6 +41,7 @@ public class UIManager : MonoBehaviour
     public GridPlacementManager placementManager;
 
     private BuildingObject selectedBuildingForRelocation;
+    private ResourceGeneratorBuilding selectedGeneratorForCollect;
     private readonly List<GameObject> spawnedShopButtons = new List<GameObject>();
     private readonly List<GameObject> spawnedRelocationButtons = new List<GameObject>();
 
@@ -52,7 +55,6 @@ public class UIManager : MonoBehaviour
 
         Instance = this;
         ServiceLocator.Register(this);
-        Debug.Log("[DEBUG UIManager] Awake completado y registrado en ServiceLocator.");
     }
 
     private GridPlacementManager GetPlacementManager()
@@ -87,6 +89,13 @@ public class UIManager : MonoBehaviour
             relocateSelectedButton.onClick.AddListener(OnClickRelocateSelectedBuilding);
         }
 
+        if (collectSelectedButton != null)
+        {
+            collectSelectedButton.gameObject.SetActive(false);
+            collectSelectedButton.onClick.RemoveAllListeners();
+            collectSelectedButton.onClick.AddListener(OnClickCollectSelectedBuilding);
+        }
+
         if (cancelPurchasePlacementButton != null)
         {
             cancelPurchasePlacementButton.gameObject.SetActive(false);
@@ -107,11 +116,12 @@ public class UIManager : MonoBehaviour
         RefreshShopUI();
         RefreshRelocationUI();
         ActualizarEstadoBotonAtaque();
-        Debug.Log("[DEBUG UIManager] Start completado.");
     }
 
     private void OnDestroy()
     {
+        ClearSelectedBuildingForCollect();
+
         if (Instance == this)
         {
             ServiceLocator.Unregister<UIManager>();
@@ -149,7 +159,6 @@ public class UIManager : MonoBehaviour
 
     private void HandlePurchasePlacementChanged(int remaining, BuildingItemSO building)
     {
-        Debug.Log($"[DEBUG UIManager] HandlePurchasePlacementChanged -> remaining={remaining}, building={(building != null ? building.buildingName : "NULL")}");
         bool active = remaining > 0 && building != null;
 
         if (textoPendientesColocar != null)
@@ -171,7 +180,6 @@ public class UIManager : MonoBehaviour
 
     private void HandleStateChanged(BaseState state)
     {
-        Debug.Log($"[DEBUG UIManager] HandleStateChanged -> {state}");
         bool isEditing = (state == BaseState.Editing);
         bool isExploring = (state == BaseState.Exploration);
 
@@ -187,6 +195,7 @@ public class UIManager : MonoBehaviour
         if (!isExploring)
         {
             ClearSelectedBuildingForRelocation();
+            ClearSelectedBuildingForCollect();
         }
 
         RefreshRelocationUI();
@@ -209,7 +218,6 @@ public class UIManager : MonoBehaviour
         bool placingPurchase = pManager != null && pManager.IsPlacingPurchasedBatch();
         bool canShow = buildingObj != null && gameManager != null && gameManager.IsExploring() && !placingPurchase;
 
-        Debug.Log($"[DEBUG UIManager] SetSelectedBuildingForRelocation -> obj={(buildingObj != null ? buildingObj.name : "NULL")}, canShow={canShow}, relocateBtn={(relocateSelectedButton != null)}");
         if (relocateSelectedButton != null)
         {
             relocateSelectedButton.gameObject.SetActive(canShow);
@@ -227,22 +235,103 @@ public class UIManager : MonoBehaviour
 
     public void OnClickRelocateSelectedBuilding()
     {
-        Debug.Log($"[DEBUG UIManager] OnClickRelocateSelectedBuilding -> selected={(selectedBuildingForRelocation != null ? selectedBuildingForRelocation.name : "NULL")}");
         if (selectedBuildingForRelocation == null) return;
 
         var pManager = GetPlacementManager();
-        if (pManager == null)
-        {
-            Debug.LogWarning("[DEBUG UIManager] OnClickRelocateSelectedBuilding: placementManager es NULL.");
-            return;
-        }
+        if (pManager == null) return;
 
         if (shopPanel != null) shopPanel.SetActive(false);
 
         BuildingObject target = selectedBuildingForRelocation;
         ClearSelectedBuildingForRelocation();
+        ClearSelectedBuildingForCollect();
         ServiceLocator.Get<BuildingSelectionManager>()?.DeselectCurrent();
         pManager.StartRelocatingBuilding(target);
+    }
+
+    // ==========================================
+    // RECOGER RECURSOS DE EDIFICIO GENERADOR
+    // ==========================================
+
+    public void SetSelectedBuildingForCollect(ResourceGeneratorBuilding generator)
+    {
+        if (selectedGeneratorForCollect != null)
+        {
+            selectedGeneratorForCollect.OnStoredResourcesChanged -= HandleGeneratorStoredChanged;
+        }
+
+        selectedGeneratorForCollect = generator;
+
+        if (selectedGeneratorForCollect != null)
+        {
+            selectedGeneratorForCollect.OnStoredResourcesChanged += HandleGeneratorStoredChanged;
+        }
+
+        var gameManager = ServiceLocator.Get<GameManager>();
+        var pManager = GetPlacementManager();
+        bool placingPurchase = pManager != null && pManager.IsPlacingPurchasedBatch();
+        bool canShow = selectedGeneratorForCollect != null &&
+                       selectedGeneratorForCollect.CanGenerate &&
+                       gameManager != null &&
+                       gameManager.IsExploring() &&
+                       !placingPurchase;
+
+        if (collectSelectedButton != null)
+        {
+            collectSelectedButton.gameObject.SetActive(canShow);
+            if (canShow)
+            {
+                ActualizarTextoBotonRecoger(selectedGeneratorForCollect.StoredInt, selectedGeneratorForCollect.Capacity);
+            }
+        }
+    }
+
+    public void ClearSelectedBuildingForCollect()
+    {
+        if (selectedGeneratorForCollect != null)
+        {
+            selectedGeneratorForCollect.OnStoredResourcesChanged -= HandleGeneratorStoredChanged;
+            selectedGeneratorForCollect = null;
+        }
+
+        if (collectSelectedButton != null)
+        {
+            collectSelectedButton.gameObject.SetActive(false);
+        }
+    }
+
+    private void HandleGeneratorStoredChanged(int newAmount)
+    {
+        if (selectedGeneratorForCollect == null || collectSelectedButton == null) return;
+        ActualizarTextoBotonRecoger(newAmount, selectedGeneratorForCollect.Capacity);
+    }
+
+    private void ActualizarTextoBotonRecoger(int stored, int capacity)
+    {
+        if (collectSelectedButton == null) return;
+        collectSelectedButton.interactable = stored > 0;
+
+        TextMeshProUGUI label = collectSelectedButton.GetComponentInChildren<TextMeshProUGUI>();
+        if (label != null)
+        {
+            label.text = $"Recoger ({stored}/{capacity})";
+        }
+    }
+
+    public void OnClickCollectSelectedBuilding()
+    {
+        if (selectedGeneratorForCollect == null) return;
+
+        int collected = selectedGeneratorForCollect.CollectResources();
+        if (collected <= 0) return;
+
+        var gameManager = ServiceLocator.Get<GameManager>();
+        if (gameManager != null)
+        {
+            gameManager.AñadirRecursos(collected);
+        }
+
+        ActualizarTextoBotonRecoger(selectedGeneratorForCollect.StoredInt, selectedGeneratorForCollect.Capacity);
     }
 
     // ==========================================
@@ -253,7 +342,6 @@ public class UIManager : MonoBehaviour
     {
         var gameManager = ServiceLocator.Get<GameManager>();
         var pManager = GetPlacementManager();
-        Debug.Log($"[DEBUG UIManager] ToggleShopPanel -> gm={(gameManager != null)}, shopPanel={(shopPanel != null)}");
         if (gameManager == null || shopPanel == null) return;
 
         if (pManager != null && (pManager.HasPendingRelocations() || pManager.IsPlacingPurchasedBatch()))
@@ -264,7 +352,6 @@ public class UIManager : MonoBehaviour
 
         bool willOpen = !shopPanel.activeSelf;
         shopPanel.SetActive(willOpen);
-        Debug.Log($"[DEBUG UIManager] shopPanel.activeSelf = {willOpen}");
 
         if (willOpen)
         {
@@ -283,13 +370,9 @@ public class UIManager : MonoBehaviour
         var pManager = GetPlacementManager();
         var gameManager = GameManager.Instance;
         if (pManager == null || gameManager == null || shopItemsContainer == null || shopItemButtonPrefab == null)
-        {
-            Debug.LogWarning($"[DEBUG UIManager] RefreshShopUI omitido: pManager={(pManager != null)}, gm={(gameManager != null)}, container={(shopItemsContainer != null)}, prefab={(shopItemButtonPrefab != null)}");
             return;
-        }
 
         int playerLevel = gameManager.GetPlayerLevel();
-        int playerResources = gameManager.GetPlayerResources();
 
         foreach (var item in pManager.buildingCatalog)
         {
@@ -305,8 +388,6 @@ public class UIManager : MonoBehaviour
             bool unlocked = item.IsUnlockedForLevel(playerLevel);
             bool hasAvailable = availableQuantity > 0;
             bool canBuy = unlocked && hasAvailable;
-
-            Debug.Log($"[DEBUG UIManager] Botón tienda '{item.buildingName}': lvl={playerLevel} (req={item.requiredLevel}, unlocked={unlocked}), owned={ownedCount}/{maxAllowed} (disp={availableQuantity}), canBuy={canBuy}");
 
             TextMeshProUGUI label = btnObj.GetComponentInChildren<TextMeshProUGUI>();
             if (label != null)
@@ -334,16 +415,11 @@ public class UIManager : MonoBehaviour
                 BuildingItemSO capturedItem = item;
                 btn.onClick.AddListener(() => OnClickBuyBuilding(capturedItem));
             }
-            else
-            {
-                Debug.LogWarning($"[DEBUG UIManager] El prefab '{shopItemButtonPrefab.name}' no tiene componente Button en su raíz.");
-            }
         }
     }
 
     public void OnClickBuyBuilding(BuildingItemSO item)
     {
-        Debug.Log($"[DEBUG UIManager] OnClickBuyBuilding -> {(item != null ? item.buildingName : "NULL")}");
         if (item == null) return;
 
         var pManager = GetPlacementManager();
@@ -357,16 +433,11 @@ public class UIManager : MonoBehaviour
         }
 
         int playerLevel = gameManager.GetPlayerLevel();
-        if (!item.IsUnlockedForLevel(playerLevel))
-        {
-            Debug.LogWarning($"[DEBUG UIManager] '{item.buildingName}' bloqueado para nivel {playerLevel} (requiere {item.requiredLevel}).");
-            return;
-        }
+        if (!item.IsUnlockedForLevel(playerLevel)) return;
 
         int ownedCount = pManager.GetTotalOwnedCount(item);
         int maxAllowed = item.GetMaxAllowedForLevel(playerLevel);
         int availableQuantity = Mathf.Max(0, maxAllowed - ownedCount);
-        Debug.Log($"[DEBUG UIManager] OnClickBuyBuilding cálculo: owned={ownedCount}, maxAllowed={maxAllowed}, available={availableQuantity}");
         if (availableQuantity <= 0) return;
 
         if (shopPanel != null)
@@ -397,8 +468,6 @@ public class UIManager : MonoBehaviour
         bool hasPendingPurchase = pManager != null && pManager.IsPlacingPurchasedBatch();
         bool hasAnyPending = hasPendingRelocation || hasPendingPurchase;
 
-        Debug.Log($"[DEBUG UIManager] RefreshRelocationUI -> pendingReloc={hasPendingRelocation}, pendingPurchase={hasPendingPurchase}, container={(relocationQueueContainer != null)}, prefab={(relocationItemButtonPrefab != null)}");
-
         if (relocationQueueContainer != null)
         {
             relocationQueueContainer.gameObject.SetActive(hasPendingRelocation);
@@ -425,15 +494,7 @@ public class UIManager : MonoBehaviour
                 if (btn != null)
                 {
                     BuildingItemSO captured = buildingSO;
-                    btn.onClick.AddListener(() =>
-                    {
-                        Debug.Log($"[DEBUG UIManager] Clic en botón cola recolocación: {captured.buildingName}");
-                        pManager.SelectRelocationBuilding(captured);
-                    });
-                }
-                else
-                {
-                    Debug.LogWarning($"[DEBUG UIManager] El prefab '{relocationItemButtonPrefab.name}' no tiene componente Button.");
+                    btn.onClick.AddListener(() => pManager.SelectRelocationBuilding(captured));
                 }
             }
         }
@@ -457,7 +518,6 @@ public class UIManager : MonoBehaviour
     {
         var gameManager = ServiceLocator.Get<GameManager>();
         var pManager = GetPlacementManager();
-        Debug.Log($"[DEBUG UIManager] TryExitEditingToExploration -> gm={(gameManager != null)}, pManager={(pManager != null)}");
         if (gameManager == null) return;
 
         if (pManager != null && (pManager.HasPendingRelocations() || pManager.IsPlacingPurchasedBatch()))
@@ -501,11 +561,7 @@ public class UIManager : MonoBehaviour
         {
             bool willBeOpen = !armyPanel.activeSelf;
             armyPanel.SetActive(willBeOpen);
-
-            if (!willBeOpen)
-            {
-                ActualizarEstadoBotonAtaque();
-            }
+            ActualizarEstadoBotonAtaque();
         }
     }
 

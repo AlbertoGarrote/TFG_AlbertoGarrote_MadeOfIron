@@ -56,6 +56,11 @@ public class BuildingObject : MonoBehaviour
                 originalColors[i] = renderers[i].material.GetColor("_BaseColor");
         }
 
+        if (data != null && data.generaRecursos && GetComponent<ResourceGeneratorBuilding>() == null)
+        {
+            gameObject.AddComponent<ResourceGeneratorBuilding>();
+        }
+
         CreateWorldTextUI();
     }
 
