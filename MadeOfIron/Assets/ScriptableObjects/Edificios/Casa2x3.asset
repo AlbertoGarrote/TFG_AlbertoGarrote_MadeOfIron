@@ -10,22 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 94ea7567c2eb14a4d9b5f552407e225e, type: 3}
-  m_Name: 2x2building
+  m_Name: Casa2x3
   m_EditorClassIdentifier: Assembly-CSharp::BuildingItemSO
-  buildingId: 2
-  buildingName: Grande
+  buildingId: 3
+  buildingName: House
   icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   width: 2
-  length: 2
+  length: 3
   ignoraPorcentajeDestruccion: 0
   maxHealth: 300
-  prefab: {fileID: 5986674927849162103, guid: 35a2b7d6a34a82d49a68eeb3116e71ca, type: 3}
-  cost: 100
-  requiredLevel: 1
+  prefab: {fileID: 1343314614260101425, guid: 50c3bc988eb8dcd45964e4c98da01fb7, type: 3}
+  cost: 50
+  requiredLevel: 2
   limitsByLevel:
-  - minPlayerLevel: 1
+  - minPlayerLevel: 2
     maxCount: 3
   buildTimeSeconds: 10
-  generaRecursos: 1
-  recursosPorSegundo: 0.5
-  capacidadMaximaRecursos: 100
+  generaRecursos: 0
+  recursosPorSegundo: 5
+  capacidadMaximaRecursos: 200

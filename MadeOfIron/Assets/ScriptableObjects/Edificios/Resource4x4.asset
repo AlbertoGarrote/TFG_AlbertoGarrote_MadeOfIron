@@ -10,21 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 94ea7567c2eb14a4d9b5f552407e225e, type: 3}
-  m_Name: 1x1building
+  m_Name: Resource4x4
   m_EditorClassIdentifier: Assembly-CSharp::BuildingItemSO
-  buildingId: 1
-  buildingName: Chiquitito
+  buildingId: 2
+  buildingName: Resource Building
   icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  width: 1
-  length: 1
-  ignoraPorcentajeDestruccion: 1
+  width: 4
+  length: 4
+  ignoraPorcentajeDestruccion: 0
   maxHealth: 300
-  prefab: {fileID: 4890473729600537933, guid: aed3ee30da57c2c41b657883dc74a838, type: 3}
-  cost: 10
+  prefab: {fileID: 5986674927849162103, guid: 35a2b7d6a34a82d49a68eeb3116e71ca, type: 3}
+  cost: 100
   requiredLevel: 1
   limitsByLevel:
   - minPlayerLevel: 1
-    maxCount: 2
-  - minPlayerLevel: 2
-    maxCount: 5
+    maxCount: 3
   buildTimeSeconds: 10
+  generaRecursos: 1
+  recursosPorSegundo: 0.5
+  capacidadMaximaRecursos: 100

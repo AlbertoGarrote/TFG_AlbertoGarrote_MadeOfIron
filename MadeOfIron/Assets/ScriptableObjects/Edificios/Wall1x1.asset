@@ -10,19 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 94ea7567c2eb14a4d9b5f552407e225e, type: 3}
-  m_Name: 3x1building
+  m_Name: Wall1x1
   m_EditorClassIdentifier: Assembly-CSharp::BuildingItemSO
-  buildingId: 3
-  buildingName: "L\xEDnea"
+  buildingId: 1
+  buildingName: Wall
   icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  width: 3
+  width: 1
   length: 1
-  ignoraPorcentajeDestruccion: 0
+  ignoraPorcentajeDestruccion: 1
   maxHealth: 300
-  prefab: {fileID: 1343314614260101425, guid: 50c3bc988eb8dcd45964e4c98da01fb7, type: 3}
-  cost: 50
-  requiredLevel: 2
+  prefab: {fileID: 4890473729600537933, guid: aed3ee30da57c2c41b657883dc74a838, type: 3}
+  cost: 10
+  requiredLevel: 1
   limitsByLevel:
+  - minPlayerLevel: 1
+    maxCount: 2
   - minPlayerLevel: 2
-    maxCount: 3
+    maxCount: 5
   buildTimeSeconds: 10
+  generaRecursos: 0
+  recursosPorSegundo: 5
+  capacidadMaximaRecursos: 200

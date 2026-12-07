@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -14,8 +15,10 @@ public class BuildingObject : MonoBehaviour
 
     private Canvas worldCanvas;
     private TextMeshProUGUI infoText;
+
     private Renderer[] renderers;
-    private Color[] originalColors;
+    private readonly Dictionary<Renderer, Material[]> originalMaterials = new Dictionary<Renderer, Material[]>();
+    private readonly Dictionary<Renderer, Color[]> originalColors = new Dictionary<Renderer, Color[]>();
 
     public void Initialize(BuildingItemSO data, int startX, int startZ)
     {
@@ -23,14 +26,14 @@ public class BuildingObject : MonoBehaviour
         gridX = startX;
         gridZ = startZ;
 
-        // 1. Asignar capa "Building" automáticamente a todos los hijos
+        // 1. Asignar capa "Building" automáticamente a todo el árbol del edificio
         int buildingLayerIndex = LayerMask.NameToLayer("Building");
         if (buildingLayerIndex != -1)
         {
-            gameObject.layer = buildingLayerIndex;
-            foreach (Transform child in transform)
+            Transform[] allTransforms = GetComponentsInChildren<Transform>(true);
+            foreach (Transform t in allTransforms)
             {
-                child.gameObject.layer = buildingLayerIndex;
+                t.gameObject.layer = buildingLayerIndex;
             }
         }
 
@@ -45,16 +48,8 @@ public class BuildingObject : MonoBehaviour
             ConfigurarFisicasYCombateParaBatalla();
         }
 
-        // 3. Guardar materiales originales para la selección
-        renderers = GetComponentsInChildren<Renderer>();
-        originalColors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i].material.HasProperty("_Color"))
-                originalColors[i] = renderers[i].material.color;
-            else if (renderers[i].material.HasProperty("_BaseColor"))
-                originalColors[i] = renderers[i].material.GetColor("_BaseColor");
-        }
+        // 3. Cachear materiales y colores originales antes de tocar nada
+        CacheOriginalVisuals();
 
         if (data != null && data.generaRecursos && GetComponent<ResourceGeneratorBuilding>() == null)
         {
@@ -62,6 +57,41 @@ public class BuildingObject : MonoBehaviour
         }
 
         CreateWorldTextUI();
+    }
+
+    private void CacheOriginalVisuals()
+    {
+        originalMaterials.Clear();
+        originalColors.Clear();
+
+        renderers = GetComponentsInChildren<Renderer>(true);
+
+        foreach (Renderer rend in renderers)
+        {
+            if (rend == null) continue;
+
+            Material[] sharedMats = rend.sharedMaterials;
+            // Guardamos una copia del array de referencias de materiales
+            Material[] matsCopy = new Material[sharedMats.Length];
+            Color[] colsCopy = new Color[sharedMats.Length];
+
+            for (int i = 0; i < sharedMats.Length; i++)
+            {
+                matsCopy[i] = sharedMats[i];
+                colsCopy[i] = Color.white;
+
+                if (sharedMats[i] != null)
+                {
+                    if (sharedMats[i].HasProperty("_BaseColor"))
+                        colsCopy[i] = sharedMats[i].GetColor("_BaseColor");
+                    else if (sharedMats[i].HasProperty("_Color"))
+                        colsCopy[i] = sharedMats[i].color;
+                }
+            }
+
+            originalMaterials[rend] = matsCopy;
+            originalColors[rend] = colsCopy;
+        }
     }
 
     private void ConfigurarFisicasYCombateParaBatalla()
@@ -120,6 +150,17 @@ public class BuildingObject : MonoBehaviour
 
     private void CreateWorldTextUI()
     {
+        // Evitar duplicar el Canvas si ya existe
+        Transform existingCanvas = transform.Find("BuildingUI");
+        if (existingCanvas != null)
+        {
+            worldCanvas = existingCanvas.GetComponent<Canvas>();
+            infoText = existingCanvas.GetComponentInChildren<TextMeshProUGUI>();
+            PositionCanvasAboveBuilding();
+            existingCanvas.gameObject.SetActive(false);
+            return;
+        }
+
         // 1. Crear el objeto Canvas
         GameObject canvasObj = new GameObject("BuildingUI");
         canvasObj.transform.SetParent(transform);
@@ -168,18 +209,21 @@ public class BuildingObject : MonoBehaviour
         Bounds combinedBounds = new Bounds(transform.position, Vector3.zero);
         bool hasBounds = false;
 
-        foreach (Renderer rend in renderers)
+        if (renderers != null)
         {
-            if (rend != null && rend != worldCanvas.GetComponent<Renderer>())
+            foreach (Renderer rend in renderers)
             {
-                if (!hasBounds)
+                if (rend != null && rend.transform != worldCanvas.transform && !rend.transform.IsChildOf(worldCanvas.transform))
                 {
-                    combinedBounds = rend.bounds;
-                    hasBounds = true;
-                }
-                else
-                {
-                    combinedBounds.Encapsulate(rend.bounds);
+                    if (!hasBounds)
+                    {
+                        combinedBounds = rend.bounds;
+                        hasBounds = true;
+                    }
+                    else
+                    {
+                        combinedBounds.Encapsulate(rend.bounds);
+                    }
                 }
             }
         }
@@ -208,30 +252,61 @@ public class BuildingObject : MonoBehaviour
             }
         }
 
-        for (int i = 0; i < renderers.Length; i++)
+        if (renderers == null || renderers.Length == 0)
         {
-            if (renderers[i] == null) continue;
+            CacheOriginalVisuals();
+        }
+
+        foreach (Renderer rend in renderers)
+        {
+            if (rend == null) continue;
+            if (!originalMaterials.TryGetValue(rend, out Material[] baseMats)) continue;
 
             if (isSelected)
             {
                 if (highlightMaterial != null)
                 {
-                    renderers[i].material = highlightMaterial;
+                    Material[] selectedMats = new Material[baseMats.Length];
+                    for (int i = 0; i < selectedMats.Length; i++)
+                    {
+                        selectedMats[i] = highlightMaterial;
+                    }
+                    rend.sharedMaterials = selectedMats;
                 }
                 else
                 {
-                    if (renderers[i].material.HasProperty("_Color"))
-                        renderers[i].material.color = Color.magenta;
-                    else if (renderers[i].material.HasProperty("_BaseColor"))
-                        renderers[i].material.SetColor("_BaseColor", Color.magenta);
+                    // Si no hay material de resaltado, teñimos temporalmente sin perder la textura
+                    Material[] tintedMats = new Material[baseMats.Length];
+                    for (int i = 0; i < baseMats.Length; i++)
+                    {
+                        if (baseMats[i] == null) continue;
+                        Material tempMat = new Material(baseMats[i]);
+                        if (tempMat.HasProperty("_BaseColor"))
+                            tempMat.SetColor("_BaseColor", Color.magenta);
+                        else if (tempMat.HasProperty("_Color"))
+                            tempMat.color = Color.magenta;
+                        tintedMats[i] = tempMat;
+                    }
+                    rend.sharedMaterials = tintedMats;
                 }
             }
             else
             {
-                if (renderers[i].material.HasProperty("_Color"))
-                    renderers[i].material.color = originalColors[i];
-                else if (renderers[i].material.HasProperty("_BaseColor"))
-                    renderers[i].material.SetColor("_BaseColor", originalColors[i]);
+                // Restaurar exactamente los materiales originales y sus colores base
+                rend.sharedMaterials = baseMats;
+
+                for (int i = 0; i < baseMats.Length; i++)
+                {
+                    if (baseMats[i] == null) continue;
+                    Color baseColor = originalColors.ContainsKey(rend) && i < originalColors[rend].Length
+                        ? originalColors[rend][i]
+                        : Color.white;
+
+                    if (baseMats[i].HasProperty("_BaseColor"))
+                        baseMats[i].SetColor("_BaseColor", baseColor);
+                    else if (baseMats[i].HasProperty("_Color"))
+                        baseMats[i].color = baseColor;
+                }
             }
         }
     }
