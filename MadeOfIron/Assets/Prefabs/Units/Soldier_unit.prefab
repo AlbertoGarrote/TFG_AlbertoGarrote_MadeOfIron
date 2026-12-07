@@ -153,6 +153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BillboardSprite
   unitData: {fileID: 11400000, guid: f23ae2b43920b9a4f8134c2ee0e52270, type: 2}
+  platoonId: 0
   spriteRenderer: {fileID: 0}
   selectionIndicator: {fileID: 5157017167761668002}
   firePoint: {fileID: 0}
@@ -160,7 +161,13 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
+  buildingLayer:
+    serializedVersion: 2
+    m_Bits: 0
   movementThreshold: 0.1
+  extraAutoEngageRange: 2.5
+  surroundRepositionInterval: 0.5
+  surroundRadiusPadding: 0.5
 --- !u!136 &7995062276763878932
 CapsuleCollider:
   m_ObjectHideFlags: 0

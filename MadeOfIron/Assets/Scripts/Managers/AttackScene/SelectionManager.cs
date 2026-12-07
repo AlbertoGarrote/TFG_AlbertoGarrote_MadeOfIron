@@ -17,6 +17,8 @@ public class SelectionManager : MonoBehaviour
 
     private bool isMouseDown = false;
     private bool isDragging = false;
+
+    private bool attackMoveArmed = false;
     private Vector3 dragStartPosition;
     private Camera mainCamera;
 
@@ -94,6 +96,12 @@ public class SelectionManager : MonoBehaviour
 
             isMouseDown = false;
             isDragging = false;
+        }
+
+        var kb = Keyboard.current;
+        if (kb != null && kb.eKey.wasPressedThisFrame && selectedUnits.Count > 0)
+        {
+            attackMoveArmed = true;
         }
 
         if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
@@ -185,11 +193,13 @@ public class SelectionManager : MonoBehaviour
 
         Ray ray = mainCamera.ScreenPointToRay(screenPosition);
 
+        // PRIORIDAD 1: Clic derecho sobre un edificio atacable
         if (Physics.Raycast(ray, out RaycastHit buildingHit, 500f, buildingLayer))
         {
             BuildingHealth targetHealth = buildingHit.collider.GetComponentInParent<BuildingHealth>();
             if (targetHealth != null)
             {
+                attackMoveArmed = false;
                 foreach (UnitController unit in selectedUnits)
                 {
                     unit.AttackTarget(targetHealth.transform);
@@ -198,12 +208,23 @@ public class SelectionManager : MonoBehaviour
             }
         }
 
+        // PRIORIDAD 2: Clic derecho sobre el suelo (Normal o Attack-Move con 'A')
         if (Physics.Raycast(ray, out RaycastHit groundHit, 500f, groundLayer))
         {
+            bool useAttackMove = attackMoveArmed;
+            attackMoveArmed = false;
+
             for (int i = 0; i < selectedUnits.Count; i++)
             {
                 Vector3 offset = GetFormationOffset(i, selectedUnits.Count);
-                selectedUnits[i].MoveToDestination(groundHit.point + offset);
+                if (useAttackMove)
+                {
+                    selectedUnits[i].AttackMoveToDestination(groundHit.point + offset);
+                }
+                else
+                {
+                    selectedUnits[i].MoveToDestination(groundHit.point + offset);
+                }
             }
         }
     }
