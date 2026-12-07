@@ -294,12 +294,20 @@ public class AttackSceneManager : MonoBehaviour
     private void SpawnUnitsFromSelection()
     {
         var gameManager = GameManager.Instance;
-        if (gameManager == null || gameManager.tropasSeleccionadasParaAtaque.Count == 0) return;
+        if (gameManager == null) return;
+
+        bool tienePelotones = gameManager.pelotonesParaAtaque != null && gameManager.pelotonesParaAtaque.Count > 0;
+        bool tieneTropasDiccionario = gameManager.tropasSeleccionadasParaAtaque != null && gameManager.tropasSeleccionadasParaAtaque.Count > 0;
+
+        if (!tienePelotones && !tieneTropasDiccionario) return;
 
         Dictionary<string, GameObject> prefabMap = new Dictionary<string, GameObject>();
         foreach (var item in catalogoPrefabsTropas)
         {
-            if (!prefabMap.ContainsKey(item.idTropa)) prefabMap.Add(item.idTropa, item.prefab);
+            if (!string.IsNullOrEmpty(item.idTropa) && item.prefab != null && !prefabMap.ContainsKey(item.idTropa))
+            {
+                prefabMap.Add(item.idTropa, item.prefab);
+            }
         }
 
         var pManager = GetPlacementManager();
@@ -319,24 +327,72 @@ public class AttackSceneManager : MonoBehaviour
             spawnAreaSizeZ = (maxZ - minZ) * 0.4f;
         }
 
-        foreach (KeyValuePair<string, int> pair in gameManager.tropasSeleccionadasParaAtaque)
+        if (tienePelotones)
         {
-            string idTropa = pair.Key;
-            int cantidad = pair.Value;
+            int totalPelotones = gameManager.pelotonesParaAtaque.Count;
 
-            if (prefabMap.TryGetValue(idTropa, out GameObject prefabTropa))
+            for (int pIdx = 0; pIdx < totalPelotones; pIdx++)
             {
+                PelotonDespliegueData peloton = gameManager.pelotonesParaAtaque[pIdx];
+                if (peloton == null || peloton.tropas == null) continue;
+
+                Vector3 platoonAnchor = spawnCenter + new Vector3((pIdx - totalPelotones / 2f) * 3f, 0f, 0f);
+
+                foreach (KeyValuePair<string, int> pair in peloton.tropas)
+                {
+                    string idTropa = pair.Key;
+                    int cantidad = pair.Value;
+
+                    if (!prefabMap.TryGetValue(idTropa, out GameObject prefabTropa) || prefabTropa == null) continue;
+
+                    for (int i = 0; i < cantidad; i++)
+                    {
+                        Vector3 randomOffset = new Vector3(
+                            Random.Range(-spawnAreaSizeX * 0.35f, spawnAreaSizeX * 0.35f),
+                            0f,
+                            Random.Range(-spawnAreaSizeZ * 0.35f, spawnAreaSizeZ * 0.35f)
+                        );
+
+                        Vector3 candidatePos = platoonAnchor + randomOffset;
+                        GameObject spawned = NavMesh.SamplePosition(candidatePos, out NavMeshHit hit, 10.0f, NavMesh.AllAreas)
+                            ? Instantiate(prefabTropa, hit.position, Quaternion.identity)
+                            : Instantiate(prefabTropa, candidatePos, Quaternion.identity);
+
+                        UnitController uc = spawned.GetComponent<UnitController>();
+                        if (uc != null)
+                        {
+                            uc.SetPlatoon(peloton.platoonId);
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            foreach (KeyValuePair<string, int> pair in gameManager.tropasSeleccionadasParaAtaque)
+            {
+                string idTropa = pair.Key;
+                int cantidad = pair.Value;
+
+                if (!prefabMap.TryGetValue(idTropa, out GameObject prefabTropa) || prefabTropa == null) continue;
+
                 for (int i = 0; i < cantidad; i++)
                 {
-                    Vector3 randomOffset = new Vector3(Random.Range(-spawnAreaSizeX, spawnAreaSizeX), 0f, Random.Range(-spawnAreaSizeZ, spawnAreaSizeZ));
+                    Vector3 randomOffset = new Vector3(
+                        Random.Range(-spawnAreaSizeX, spawnAreaSizeX),
+                        0f,
+                        Random.Range(-spawnAreaSizeZ, spawnAreaSizeZ)
+                    );
 
-                    if (NavMesh.SamplePosition(spawnCenter + randomOffset, out NavMeshHit hit, 10.0f, NavMesh.AllAreas))
+                    Vector3 candidatePos = spawnCenter + randomOffset;
+                    GameObject spawned = NavMesh.SamplePosition(candidatePos, out NavMeshHit hit, 10.0f, NavMesh.AllAreas)
+                        ? Instantiate(prefabTropa, hit.position, Quaternion.identity)
+                        : Instantiate(prefabTropa, candidatePos, Quaternion.identity);
+
+                    UnitController uc = spawned.GetComponent<UnitController>();
+                    if (uc != null)
                     {
-                        Instantiate(prefabTropa, hit.position, Quaternion.identity);
-                    }
-                    else
-                    {
-                        Instantiate(prefabTropa, spawnCenter, Quaternion.identity);
+                        uc.SetPlatoon(1);
                     }
                 }
             }

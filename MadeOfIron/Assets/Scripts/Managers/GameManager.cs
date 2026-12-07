@@ -21,6 +21,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Tropas Seleccionadas para el Ataque")]
     public Dictionary<string, int> tropasSeleccionadasParaAtaque = new Dictionary<string, int>();
+    public List<PelotonDespliegueData> pelotonesParaAtaque = new List<PelotonDespliegueData>();
 
     public event Action<BaseState> OnStateChanged;
     public event Action<int> OnResourcesChanged;
@@ -49,10 +50,36 @@ public class GameManager : MonoBehaviour
 
     public void StartAttackSequence(string jsonLayout, Dictionary<string, int> tropasElegidas, string attackSceneName = "AttackScene")
     {
-        BaseToAttackJson = jsonLayout;
-        tropasSeleccionadasParaAtaque = tropasElegidas != null ? new Dictionary<string, int>(tropasElegidas) : new Dictionary<string, int>();
-        ChangeState(BaseState.Attacking);
+        StartAttackSequence(jsonLayout, tropasElegidas, null, attackSceneName);
+    }
 
+    public void StartAttackSequence(
+        string jsonLayout,
+        Dictionary<string, int> tropasElegidas,
+        List<PelotonDespliegueData> pelotonesElegidos,
+        string attackSceneName = "AttackScene")
+    {
+        BaseToAttackJson = jsonLayout;
+        tropasSeleccionadasParaAtaque = tropasElegidas != null
+            ? new Dictionary<string, int>(tropasElegidas)
+            : new Dictionary<string, int>();
+
+        pelotonesParaAtaque.Clear();
+        if (pelotonesElegidos != null)
+        {
+            foreach (var p in pelotonesElegidos)
+            {
+                if (p == null) continue;
+                var copia = new PelotonDespliegueData
+                {
+                    platoonId = p.platoonId,
+                    tropas = p.tropas != null ? new Dictionary<string, int>(p.tropas) : new Dictionary<string, int>()
+                };
+                pelotonesParaAtaque.Add(copia);
+            }
+        }
+
+        ChangeState(BaseState.Attacking);
         SceneManager.LoadScene(attackSceneName);
     }
 

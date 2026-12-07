@@ -8,8 +8,8 @@ public class SelectionManager : MonoBehaviour
 
     [Header("Configuración de Capas")]
     public LayerMask groundLayer;
-    public LayerMask unitLayer;     // Capa de las unidades (ej. "Units")
-    public LayerMask buildingLayer; // Capa de los edificios (ej. "Building")
+    public LayerMask unitLayer;
+    public LayerMask buildingLayer;
 
     [Header("Ajustes Visuales de la Caja de Selección")]
     public Color boxFillColor = new Color(0.8f, 0.8f, 0.95f, 0.25f);
@@ -20,10 +20,8 @@ public class SelectionManager : MonoBehaviour
     private Vector3 dragStartPosition;
     private Camera mainCamera;
 
-    // Tolerancia en píxeles al cuadrado (100f = 10px de margen para considerar clic único)
     private const float DRAG_THRESHOLD_SQR = 100f;
 
-    // Lista de todas las unidades activas y seleccionadas
     public List<UnitController> allUnits = new List<UnitController>();
     public List<UnitController> selectedUnits = new List<UnitController>();
 
@@ -64,9 +62,10 @@ public class SelectionManager : MonoBehaviour
         if (mainCamera == null) mainCamera = Camera.main;
         if (Pointer.current == null) return;
 
+        HandleHotkeys();
+
         Vector2 mousePosition = Pointer.current.position.ReadValue();
 
-        // 1. PULSAR CLIC IZQUIERDO: Guardamos posición inicial
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             isMouseDown = true;
@@ -74,7 +73,6 @@ public class SelectionManager : MonoBehaviour
             dragStartPosition = mousePosition;
         }
 
-        // 2. MANTENER CLIC IZQUIERDO: Comprobamos si el ratón se movió lo suficiente para ser caja de selección
         if (isMouseDown && Mouse.current != null && Mouse.current.leftButton.isPressed)
         {
             if ((mousePosition - (Vector2)dragStartPosition).sqrMagnitude >= DRAG_THRESHOLD_SQR)
@@ -83,7 +81,6 @@ public class SelectionManager : MonoBehaviour
             }
         }
 
-        // 3. SOLTAR CLIC IZQUIERDO: Confirmar selección única o por caja
         if (isMouseDown && Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame)
         {
             if (isDragging)
@@ -99,26 +96,57 @@ public class SelectionManager : MonoBehaviour
             isDragging = false;
         }
 
-        // 4. CLIC DERECHO: Ordenar Ataque o Movimiento a las unidades seleccionadas
         if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
         {
             CommandSelectedUnits(mousePosition);
         }
     }
 
+    private void HandleHotkeys()
+    {
+        var kb = Keyboard.current;
+        if (kb == null) return;
+
+        if (kb.digit1Key.wasPressedThisFrame) SelectPlatoon(1);
+        else if (kb.digit2Key.wasPressedThisFrame) SelectPlatoon(2);
+        else if (kb.digit3Key.wasPressedThisFrame) SelectPlatoon(3);
+        else if (kb.digit4Key.wasPressedThisFrame) SelectPlatoon(4);
+    }
+
+    public void SelectPlatoon(int platoonId)
+    {
+        DeselectAll();
+        allUnits.RemoveAll(u => u == null);
+
+        foreach (UnitController unit in allUnits)
+        {
+            if (unit.PlatoonId == platoonId)
+            {
+                SelectUnit(unit);
+            }
+        }
+    }
+
     private void SingleSelect(Vector2 screenPosition)
     {
         DeselectAll();
+        allUnits.RemoveAll(u => u == null);
 
         Ray ray = mainCamera.ScreenPointToRay(screenPosition);
 
-        // Usamos SphereCast pequeño (radio 0.3f) además de Raycast para que sea más fácil hacer clic en sprites/unidades delgadas
         if (Physics.SphereCast(ray, 0.3f, out RaycastHit hit, 500f, unitLayer))
         {
-            UnitController unit = hit.collider.GetComponentInParent<UnitController>();
-            if (unit != null)
+            UnitController clickedUnit = hit.collider.GetComponentInParent<UnitController>();
+            if (clickedUnit != null)
             {
-                SelectUnit(unit);
+                int targetPlatoon = clickedUnit.PlatoonId;
+                foreach (UnitController unit in allUnits)
+                {
+                    if (unit.PlatoonId == targetPlatoon)
+                    {
+                        SelectUnit(unit);
+                    }
+                }
             }
         }
     }
@@ -126,14 +154,24 @@ public class SelectionManager : MonoBehaviour
     private void BoxSelect(Vector2 screenPosition)
     {
         DeselectAll();
-
         allUnits.RemoveAll(u => u == null);
 
         Bounds viewportBounds = UtilsUI.GetViewportBounds(mainCamera, dragStartPosition, screenPosition);
+        HashSet<int> platoonsInBox = new HashSet<int>();
 
         foreach (UnitController unit in allUnits)
         {
             if (viewportBounds.Contains(mainCamera.WorldToViewportPoint(unit.transform.position)))
+            {
+                platoonsInBox.Add(unit.PlatoonId);
+            }
+        }
+
+        if (platoonsInBox.Count == 0) return;
+
+        foreach (UnitController unit in allUnits)
+        {
+            if (platoonsInBox.Contains(unit.PlatoonId))
             {
                 SelectUnit(unit);
             }
@@ -147,7 +185,6 @@ public class SelectionManager : MonoBehaviour
 
         Ray ray = mainCamera.ScreenPointToRay(screenPosition);
 
-        // PRIORIDAD 1: Clic derecho sobre un edificio atacable
         if (Physics.Raycast(ray, out RaycastHit buildingHit, 500f, buildingLayer))
         {
             BuildingHealth targetHealth = buildingHit.collider.GetComponentInParent<BuildingHealth>();
@@ -161,7 +198,6 @@ public class SelectionManager : MonoBehaviour
             }
         }
 
-        // PRIORIDAD 2: Clic derecho sobre el suelo
         if (Physics.Raycast(ray, out RaycastHit groundHit, 500f, groundLayer))
         {
             for (int i = 0; i < selectedUnits.Count; i++)
@@ -204,7 +240,6 @@ public class SelectionManager : MonoBehaviour
 
     private void OnGUI()
     {
-        // Solo dibujamos el recuadro si realmente se ha superado el umbral de arrastre
         if (isDragging && Pointer.current != null)
         {
             Vector2 currentMouse = Pointer.current.position.ReadValue();

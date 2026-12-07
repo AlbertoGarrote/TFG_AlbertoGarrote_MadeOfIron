@@ -613,12 +613,16 @@ public class UIManager : MonoBehaviour
             ? armyManager.ObtenerTropasSeleccionadas()
             : new Dictionary<string, int>();
 
+        List<PelotonDespliegueData> pelotonesElegidos = armyManager != null
+            ? armyManager.ObtenerPelotonesParaBatalla()
+            : new List<PelotonDespliegueData>();
+
         string enemyJson = SimulatedMatchmakingManager.ObtenerBaseEnemigaAleatoria();
 
         var gameManager = ServiceLocator.Get<GameManager>();
         if (gameManager != null)
         {
-            gameManager.StartAttackSequence(enemyJson, tropasElegidas, "AttackScene");
+            gameManager.StartAttackSequence(enemyJson, tropasElegidas, pelotonesElegidos, "AttackScene");
         }
     }
 
