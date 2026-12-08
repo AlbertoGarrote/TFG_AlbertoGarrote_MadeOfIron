@@ -214,16 +214,24 @@ public class SelectionManager : MonoBehaviour
             bool useAttackMove = attackMoveArmed;
             attackMoveArmed = false;
 
-            for (int i = 0; i < selectedUnits.Count; i++)
+            List<UnitController> ordered = new List<UnitController>(selectedUnits);
+            ordered.Sort((a, b) => PlatoonFormationHelper.GetFrontlinePriority(a)
+                .CompareTo(PlatoonFormationHelper.GetFrontlinePriority(b)));
+
+            float avgSpeed = PlatoonFormationHelper.CalculateAverageSpeed(ordered);
+            Vector3 refOrigin = ordered.Count > 0 ? ordered[0].transform.position : groundHit.point;
+            List<Vector3> slots = PlatoonFormationHelper.ComputeRectangleFormation(ordered, refOrigin, groundHit.point);
+
+            for (int i = 0; i < ordered.Count; i++)
             {
-                Vector3 offset = GetFormationOffset(i, selectedUnits.Count);
+                ordered[i].SetPlatoonMarchSpeed(avgSpeed);
                 if (useAttackMove)
                 {
-                    selectedUnits[i].AttackMoveToDestination(groundHit.point + offset);
+                    ordered[i].AttackMoveToDestination(slots[i]);
                 }
                 else
                 {
-                    selectedUnits[i].MoveToDestination(groundHit.point + offset);
+                    ordered[i].MoveToDestination(slots[i]);
                 }
             }
         }

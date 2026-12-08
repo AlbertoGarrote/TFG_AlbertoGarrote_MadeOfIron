@@ -4226,18 +4226,38 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArmyManager
   catalogoTropas:
-  - idTropa: soldier
+  - idTropa: Chatarrero
     prefabTropa: {fileID: 1125555183427129416, guid: c9d15b282bcb49b4781c56b652d319f5, type: 3}
     costeEspacio: 1
     nivelDesbloqueo: 1
-  - idTropa: ranged
+  - idTropa: "Tirador De \xD3xido"
     prefabTropa: {fileID: 1125555183427129416, guid: 6cde3b89be995e243a7069a3dc3e6f29, type: 3}
     costeEspacio: 2
     nivelDesbloqueo: 1
-  - idTropa: tank
+  - idTropa: Demoledor
+    prefabTropa: {fileID: 1125555183427129416, guid: b7a16f344b22d8743ba73b8a540b0da3, type: 3}
+    costeEspacio: 1
+    nivelDesbloqueo: 1
+  - idTropa: Acorazado
     prefabTropa: {fileID: 1125555183427129416, guid: 070bed6cc2e8e4a448e3f88231a803b6, type: 3}
-    costeEspacio: 3
-    nivelDesbloqueo: 2
+    costeEspacio: 1
+    nivelDesbloqueo: 1
+  - idTropa: Artillero
+    prefabTropa: {fileID: 1125555183427129416, guid: 412bc0cb9ea5f0a4a9752c9982802d0a, type: 3}
+    costeEspacio: 1
+    nivelDesbloqueo: 1
+  - idTropa: Rastreador
+    prefabTropa: {fileID: 1125555183427129416, guid: dc5ecec18fac28e4484ac6f7281bd69f, type: 3}
+    costeEspacio: 1
+    nivelDesbloqueo: 1
+  - idTropa: Mecanico
+    prefabTropa: {fileID: 1125555183427129416, guid: 1ad1eabeee6f2374f99ea04745861a21, type: 3}
+    costeEspacio: 1
+    nivelDesbloqueo: 1
+  - idTropa: Coloso
+    prefabTropa: {fileID: 1125555183427129416, guid: 4fa83678bf5946142b076b1b44f991ef, type: 3}
+    costeEspacio: 1
+    nivelDesbloqueo: 1
   pelotones: []
   pelotonActivoIndex: 0
   capacidadBasePorPeloton: 10

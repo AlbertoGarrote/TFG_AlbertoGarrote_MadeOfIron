@@ -12,10 +12,10 @@ GameObject:
   - component: {fileID: 981915736451048068}
   - component: {fileID: 4094648350205504483}
   - component: {fileID: 7369025458290398532}
-  - component: {fileID: 7448257347851253091}
-  - component: {fileID: 7995062276763878932}
+  - component: {fileID: 1864212754899724053}
+  - component: {fileID: -7011829284085694779}
   m_Layer: 7
-  m_Name: Soldier_unit
+  m_Name: Demoledor_unit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87,7 +87,7 @@ SpriteRenderer:
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1127943379, guid: aa378d2044c94e54ab437ff2d277d95c, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.1792453, g: 0.1792453, b: 0.1792453, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -140,35 +140,7 @@ NavMeshAgent:
   m_BaseOffset: 0.5
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!114 &7448257347851253091
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1125555183427129416}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eaa4d211fa94eb9488f057f6891bea58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BillboardSprite
-  unitData: {fileID: 11400000, guid: f23ae2b43920b9a4f8134c2ee0e52270, type: 2}
-  platoonId: 0
-  spriteRenderer: {fileID: 0}
-  selectionIndicator: {fileID: 5157017167761668002}
-  firePoint: {fileID: 0}
-  lockYRotation: 1
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 8
-  buildingLayer:
-    serializedVersion: 2
-    m_Bits: 0
-  movementThreshold: 0.1
-  extraAutoEngageRange: 2.5
-  surroundRepositionInterval: 0.5
-  surroundRadiusPadding: 0.5
---- !u!136 &7995062276763878932
+--- !u!136 &1864212754899724053
 CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -191,6 +163,41 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0.5, z: 0}
+--- !u!114 &-7011829284085694779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1125555183427129416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b561ee20e540aeb408a35cfa454c3402, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DemoledorUnit
+  unitData: {fileID: 11400000, guid: 52bef788057ac4b4c8fca6c53ba54b42, type: 2}
+  platoonId: 0
+  spriteRenderer: {fileID: 0}
+  selectionIndicator: {fileID: 5157017167761668002}
+  firePoint: {fileID: 0}
+  lockYRotation: 1
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  buildingLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  movementThreshold: 0.1
+  extraAutoEngageRange: 1.5
+  maxAttackMoveLateralOffset: 2.5
+  surroundRepositionInterval: 1.1
+  surroundRadiusPadding: 0.6
+  trajectoryMode: 1
+  projectileSpeedMultiplier: 1
+  arcHeight: 2.5
+  multiplicadorEstructuras: 1.75
+  radioExplosionCorta: 2.2
+  danoExplosionCorta: 35
 --- !u!1 &5157017167761668002
 GameObject:
   m_ObjectHideFlags: 0

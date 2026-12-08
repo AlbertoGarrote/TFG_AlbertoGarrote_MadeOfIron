@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -11,8 +12,8 @@ public class UnitController : MonoBehaviour
     [SerializeField] private int platoonId = 0;
     public int PlatoonId => platoonId;
 
-    private NavMeshAgent agent;
-    private Camera mainCamera;
+    protected NavMeshAgent agent;
+    protected Camera mainCamera;
 
     [Header("Referencias Visuales y Audio")]
     public SpriteRenderer spriteRenderer;
@@ -20,34 +21,29 @@ public class UnitController : MonoBehaviour
     public Transform firePoint;
     public bool lockYRotation = true;
 
-    private MusicSoundManager soundController;
+    protected MusicSoundManager soundController;
 
     [Header("Configuración de Movimiento y Combate")]
     public LayerMask groundLayer;
     public LayerMask buildingLayer;
     public float movementThreshold = 0.1f;
-
-    [Tooltip("Distancia extra por encima de attackRange para detectar edificios automáticamente.")]
     public float extraAutoEngageRange = 1.5f;
-
-    [Tooltip("Desviación máxima lateral permitida durante un Attack-Move (E + clic derecho) para no dispersarse.")]
     public float maxAttackMoveLateralOffset = 2.5f;
-
-    [Tooltip("Tiempo en segundos antes de buscar un pequeño hueco lateral si está bloqueado.")]
     public float surroundRepositionInterval = 1.1f;
-
-    [Tooltip("Separación corta al rodear un edificio sin dispersarse.")]
     public float surroundRadiusPadding = 0.6f;
 
     public bool IsSelected { get; private set; }
 
-    private float currentHealth;
-    private float attackTimer;
+    protected float currentHealth;
+    public float CurrentHealth => currentHealth;
+    public float MaxHealth => unitData != null ? unitData.maxHealth : 100f;
+
+    protected float attackTimer;
     private float scanTimer;
     private float surroundTimer;
 
-    private Transform targetBuilding;
-    private Transform forcedTargetBuilding;
+    protected Transform targetBuilding;
+    protected Transform forcedTargetBuilding;
     private bool isAttackMoving = false;
     private Vector3 attackMoveStartPos;
     private Vector3 attackMoveDestination;
@@ -55,9 +51,15 @@ public class UnitController : MonoBehaviour
     private Vector3 currentSurroundOffset = Vector3.zero;
     private bool hasSurroundOffset = false;
 
+    private float? platoonMarchSpeedOverride = null;
     private static readonly Collider[] overlapBuffer = new Collider[32];
 
-    private void Awake()
+    [Header("Balística de Proyectiles")]
+    public ProjectileTrajectoryMode trajectoryMode = ProjectileTrajectoryMode.Direct;
+    public float projectileSpeedMultiplier = 1f;
+    public float arcHeight = 2.5f;
+
+    protected virtual void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
 
@@ -72,7 +74,7 @@ public class UnitController : MonoBehaviour
         SetSelected(false);
     }
 
-    private void Start()
+    protected virtual void Start()
     {
         mainCamera = Camera.main;
     }
@@ -82,16 +84,31 @@ public class UnitController : MonoBehaviour
         platoonId = id;
     }
 
-    private void InicializarEstadisticas()
+    public void SetPlatoonMarchSpeed(float speed)
+    {
+        platoonMarchSpeedOverride = Mathf.Max(0.2f, speed);
+        AplicarVelocidadAgent();
+    }
+
+    public void ResetToBaseSpeed()
+    {
+        platoonMarchSpeedOverride = null;
+        AplicarVelocidadAgent();
+    }
+
+    protected void AplicarVelocidadAgent()
+    {
+        if (agent == null) return;
+        float baseSpeed = unitData != null ? unitData.moveSpeed : 3.5f;
+        agent.speed = platoonMarchSpeedOverride ?? baseSpeed;
+    }
+
+    protected virtual void InicializarEstadisticas()
     {
         if (unitData != null)
         {
             currentHealth = unitData.maxHealth;
-
-            if (agent != null)
-            {
-                agent.speed = unitData.moveSpeed;
-            }
+            AplicarVelocidadAgent();
         }
         else
         {
@@ -99,13 +116,13 @@ public class UnitController : MonoBehaviour
         }
     }
 
-    private float GetAutoEngageRadius()
+    protected float GetAutoEngageRadius()
     {
         float baseRange = unitData != null ? unitData.attackRange : 3f;
         return baseRange + Mathf.Max(0.25f, extraAutoEngageRange);
     }
 
-    private void Update()
+    protected virtual void Update()
     {
         if (mainCamera == null)
         {
@@ -140,9 +157,16 @@ public class UnitController : MonoBehaviour
         {
             GestionarAttackMove();
         }
+        else if (agent != null && !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.05f)
+        {
+            ResetToBaseSpeed();
+        }
 
+        OnUnitUpdate();
         HandleSpriteFlip();
     }
+
+    protected virtual void OnUnitUpdate() { }
 
     public void SetSelected(bool selected)
     {
@@ -159,7 +183,7 @@ public class UnitController : MonoBehaviour
         }
     }
 
-    public void MoveToDestination(Vector3 destination)
+    public virtual void MoveToDestination(Vector3 destination)
     {
         isAttackMoving = false;
         hasAttackMoveDestination = false;
@@ -169,13 +193,14 @@ public class UnitController : MonoBehaviour
 
         if (agent != null && agent.isActiveAndEnabled)
         {
+            AplicarVelocidadAgent();
             agent.stoppingDistance = 0.1f;
             agent.isStopped = false;
             agent.SetDestination(destination);
         }
     }
 
-    public void AttackMoveToDestination(Vector3 destination)
+    public virtual void AttackMoveToDestination(Vector3 destination)
     {
         isAttackMoving = true;
         hasAttackMoveDestination = true;
@@ -187,13 +212,14 @@ public class UnitController : MonoBehaviour
 
         if (agent != null && agent.isActiveAndEnabled)
         {
+            AplicarVelocidadAgent();
             agent.stoppingDistance = 0.1f;
             agent.isStopped = false;
             agent.SetDestination(destination);
         }
     }
 
-    public void AttackTarget(Transform building)
+    public virtual void AttackTarget(Transform building)
     {
         if (building == null || unitData == null) return;
 
@@ -206,6 +232,7 @@ public class UnitController : MonoBehaviour
 
         if (agent != null && agent.isActiveAndEnabled)
         {
+            AplicarVelocidadAgent();
             agent.stoppingDistance = Mathf.Max(0.4f, unitData.attackRange * 0.85f);
             agent.isStopped = false;
             agent.SetDestination(CalcularPuntoDeAproximacion(building));
@@ -216,7 +243,6 @@ public class UnitController : MonoBehaviour
     {
         if (unitData == null) return;
 
-        // Si es movimiento puro (sin Attack-Move) y no hay objetivo forzado, no interrumpimos la marcha
         if (!isAttackMoving && targetBuilding == null && agent != null && agent.hasPath && !agent.isStopped)
         {
             return;
@@ -240,7 +266,6 @@ public class UnitController : MonoBehaviour
         }
         else if (isAttackMoving)
         {
-            // Sin edificios en su pasillo/rango: asegurar que sigue avanzando hacia el destino
             targetBuilding = null;
             hasSurroundOffset = false;
             if (agent != null && agent.isActiveAndEnabled && hasAttackMoveDestination)
@@ -274,10 +299,7 @@ public class UnitController : MonoBehaviour
                 attackMoveDestination.z - attackMoveStartPos.z
             );
             lineLength = flatDelta.magnitude;
-            if (lineLength > 0.01f)
-            {
-                lineDir = flatDelta / lineLength;
-            }
+            if (lineLength > 0.01f) lineDir = flatDelta / lineLength;
         }
 
         for (int i = 0; i < count; i++)
@@ -291,7 +313,6 @@ public class UnitController : MonoBehaviour
             Vector3 closest = col.ClosestPoint(transform.position);
             float distSqr = (closest - transform.position).sqrMagnitude;
 
-            // En Attack-Move, filtramos para que no se desvíe mucho del pasillo hacia el destino
             if (isAttackMoving && hasAttackMoveDestination && lineLength > 0.01f)
             {
                 Vector3 fromStart = new Vector3(
@@ -334,6 +355,7 @@ public class UnitController : MonoBehaviour
         {
             isAttackMoving = false;
             hasAttackMoveDestination = false;
+            ResetToBaseSpeed();
             agent.isStopped = true;
             agent.ResetPath();
             return;
@@ -393,7 +415,7 @@ public class UnitController : MonoBehaviour
         }
     }
 
-    private Vector3 ObtenerPuntoMasCercanoEdificio(Transform building)
+    protected Vector3 ObtenerPuntoMasCercanoEdificio(Transform building)
     {
         Collider buildingCollider = building.GetComponentInChildren<Collider>();
         if (buildingCollider != null)
@@ -408,7 +430,6 @@ public class UnitController : MonoBehaviour
         Vector3 basePoint = ObtenerPuntoMasCercanoEdificio(building);
         Vector3 finalPoint = hasSurroundOffset ? basePoint + currentSurroundOffset : basePoint;
 
-        // Si estamos en Attack-Move, limitamos el rodeo para que no se salga del pasillo hacia el destino
         if (isAttackMoving && hasAttackMoveDestination)
         {
             Vector3 toDest = new Vector3(
@@ -446,9 +467,15 @@ public class UnitController : MonoBehaviour
         return new Vector3(Mathf.Cos(angleRad) * radius, 0f, Mathf.Sin(angleRad) * radius);
     }
 
-    private void EjecutarAtaque()
+    protected virtual void EjecutarAtaque()
     {
         if (targetBuilding == null) return;
+        AplicarDanoAEdificio(targetBuilding, unitData.attackDamage);
+    }
+
+    protected void AplicarDanoAEdificio(Transform building, float damage)
+    {
+        if (building == null || unitData == null) return;
 
         if (unitData.projectilePrefab != null)
         {
@@ -457,41 +484,75 @@ public class UnitController : MonoBehaviour
 
             if (pool != null)
             {
-                pool.Spawn(unitData.projectilePrefab, spawnPos, Quaternion.identity, targetBuilding, unitData.attackDamage);
-            }
-            else
-            {
-                AplicarDanoDirectoAlEdificio();
+                Projectile proj = pool.Spawn(unitData.projectilePrefab, spawnPos, Quaternion.identity, building, damage);
+                if (proj != null)
+                {
+                    ConfigurarProyectil(proj, building, damage);
+                }
+                return;
             }
         }
-        else
-        {
-            AplicarDanoDirectoAlEdificio();
-        }
-    }
 
-    private void AplicarDanoDirectoAlEdificio()
-    {
-        if (targetBuilding == null) return;
-
-        BuildingHealth health = targetBuilding.GetComponentInParent<BuildingHealth>();
+        BuildingHealth health = building.GetComponentInParent<BuildingHealth>();
         if (health != null)
         {
-            health.TakeDamage(unitData.attackDamage);
-        }
-        else
-        {
-            Debug.LogWarning($"[UnitController] El edificio '{targetBuilding.name}' no tiene componente BuildingHealth.");
+            health.TakeDamage(damage);
         }
     }
 
-    public void TakeDamage(float amount)
+    protected virtual void ConfigurarProyectil(Projectile proj, Transform building, float damage)
     {
-        currentHealth -= amount;
+        proj.ConfigureTrajectory(trajectoryMode, projectileSpeedMultiplier, arcHeight);
+    }
+
+    public virtual void TakeDamage(float amount)
+    {
+        TakeDamage(amount, isRangedOrDistant: false);
+    }
+
+    public virtual void TakeDamage(float amount, bool isRangedOrDistant)
+    {
+        if (amount <= 0f) return;
+
+        float damageToApply = amount;
+
+        if (!(this is AcorazadoUnit))
+        {
+            AcorazadoUnit[] acorazados = FindObjectsByType<AcorazadoUnit>(FindObjectsSortMode.None);
+            foreach (var acorazado in acorazados)
+            {
+                if (acorazado == null || acorazado == this) continue;
+
+                if (acorazado.TryAbsorbAllyDamage(this, damageToApply, out float absorbed))
+                {
+                    damageToApply = Mathf.Max(0f, damageToApply - absorbed);
+                    break;
+                }
+            }
+        }
+
+        float finalDamage = ModificarDanoEntrante(damageToApply, isRangedOrDistant);
+        currentHealth -= finalDamage;
+
         if (currentHealth <= 0f)
         {
+            currentHealth = 0f;
+            OnUnitDestroyed();
             Destroy(gameObject);
         }
+    }
+
+    protected virtual float ModificarDanoEntrante(float amount, bool isRangedOrDistant)
+    {
+        return Mathf.Max(0f, amount);
+    }
+
+    protected virtual void OnUnitDestroyed() { }
+
+    public virtual void Heal(float amount)
+    {
+        if (amount <= 0f || unitData == null) return;
+        currentHealth = Mathf.Min(unitData.maxHealth, currentHealth + amount);
     }
 
     private void HandleSpriteFlip()

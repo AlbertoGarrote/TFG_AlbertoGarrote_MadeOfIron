@@ -12,10 +12,10 @@ GameObject:
   - component: {fileID: 981915736451048068}
   - component: {fileID: 4094648350205504483}
   - component: {fileID: 7369025458290398532}
-  - component: {fileID: 7448257347851253091}
   - component: {fileID: 7112069710647416729}
+  - component: {fileID: -669498147705148739}
   m_Layer: 7
-  m_Name: Tank_unit
+  m_Name: Acorazado_unit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -140,27 +140,6 @@ NavMeshAgent:
   m_BaseOffset: 0.5
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!114 &7448257347851253091
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1125555183427129416}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eaa4d211fa94eb9488f057f6891bea58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BillboardSprite
-  unitData: {fileID: 11400000, guid: 22be061e776a03543b8851a746738481, type: 2}
-  spriteRenderer: {fileID: 0}
-  selectionIndicator: {fileID: 5157017167761668002}
-  firePoint: {fileID: 0}
-  lockYRotation: 1
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 8
-  movementThreshold: 0.1
 --- !u!136 &7112069710647416729
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -184,6 +163,40 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0.5, z: 0}
+--- !u!114 &-669498147705148739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1125555183427129416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fef7913a778b0a47941322b6a763494, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AcorazadoUnit
+  unitData: {fileID: 11400000, guid: 22be061e776a03543b8851a746738481, type: 2}
+  platoonId: 0
+  spriteRenderer: {fileID: 0}
+  selectionIndicator: {fileID: 5157017167761668002}
+  firePoint: {fileID: 0}
+  lockYRotation: 1
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  buildingLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  movementThreshold: 0.1
+  extraAutoEngageRange: 1.5
+  maxAttackMoveLateralOffset: 2.5
+  surroundRepositionInterval: 1.1
+  surroundRadiusPadding: 0.6
+  trajectoryMode: 0
+  projectileSpeedMultiplier: 1
+  arcHeight: 2.5
+  radioIntercepcion: 4
+  porcentajeAbsorcionAliados: 0.25
 --- !u!1 &5157017167761668002
 GameObject:
   m_ObjectHideFlags: 0
