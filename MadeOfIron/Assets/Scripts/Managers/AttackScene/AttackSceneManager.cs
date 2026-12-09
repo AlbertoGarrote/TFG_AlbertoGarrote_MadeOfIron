@@ -42,6 +42,9 @@ public class AttackSceneManager : MonoBehaviour
 
     private int botinMaximoPosible = 0;
 
+    private int unidadesVivas = 0;
+    private bool unidadesYaSpawneadas = false;
+
     private GridPlacementManager GetPlacementManager()
     {
         return ServiceLocator.Get<GridPlacementManager>();
@@ -227,6 +230,15 @@ public class AttackSceneManager : MonoBehaviour
 
     private void FinalizarBatallaConBotin()
     {
+        DefenseTurret[] turrets = FindObjectsByType<DefenseTurret>(FindObjectsSortMode.None);
+        foreach (var turret in turrets)
+        {
+            if (turret != null)
+            {
+                turret.enabled = false;
+            }
+        }
+
         int recursosRobados = CalcularBotinActual();
 
         // 1. Sumar los recursos al jugador atacante actual a través del GameManager
@@ -358,11 +370,7 @@ public class AttackSceneManager : MonoBehaviour
                             ? Instantiate(prefabTropa, hit.position, Quaternion.identity)
                             : Instantiate(prefabTropa, candidatePos, Quaternion.identity);
 
-                        UnitController uc = spawned.GetComponent<UnitController>();
-                        if (uc != null)
-                        {
-                            uc.SetPlatoon(peloton.platoonId);
-                        }
+                        RegistrarUnidadSpawneada(spawned, peloton.platoonId);
                     }
                 }
             }
@@ -389,17 +397,63 @@ public class AttackSceneManager : MonoBehaviour
                         ? Instantiate(prefabTropa, hit.position, Quaternion.identity)
                         : Instantiate(prefabTropa, candidatePos, Quaternion.identity);
 
-                    UnitController uc = spawned.GetComponent<UnitController>();
-                    if (uc != null)
-                    {
-                        uc.SetPlatoon(1);
-                    }
+                    RegistrarUnidadSpawneada(spawned, 1);
                 }
             }
         }
 
+        unidadesYaSpawneadas = true;
+
         var selectionManager = ServiceLocator.Get<SelectionManager>();
         if (selectionManager != null) selectionManager.RefreshUnitList();
+
+        if (!batallaTerminada && unidadesVivas <= 0)
+        {
+            DerrotaPorSinTropas();
+        }
+    }
+
+    private void RegistrarUnidadSpawneada(GameObject spawned, int platoonId)
+    {
+        if (spawned == null) return;
+
+        UnitController uc = spawned.GetComponent<UnitController>();
+        if (uc != null)
+        {
+            uc.SetPlatoon(platoonId);
+        }
+
+        unidadesVivas++;
+        StartCoroutine(VigilarMuerteUnidad(spawned));
+    }
+
+    private IEnumerator VigilarMuerteUnidad(GameObject unidadObj)
+    {
+        // Espera hasta que el GameObject de la unidad se destruya o desactive por muerte
+        while (unidadObj != null && unidadObj.activeInHierarchy)
+        {
+            yield return null;
+        }
+
+        unidadesVivas = Mathf.Max(0, unidadesVivas - 1);
+
+        if (!batallaTerminada && unidadesYaSpawneadas && unidadesVivas <= 0)
+        {
+            DerrotaPorSinTropas();
+        }
+    }
+
+    private void DerrotaPorSinTropas()
+    {
+        if (batallaTerminada) return;
+        batallaTerminada = true;
+
+        if (textoResultadoFinBatalla != null)
+        {
+            textoResultadoFinBatalla.text = "¡Todas las tropas eliminadas!";
+        }
+
+        FinalizarBatallaConBotin();
     }
 
     private IEnumerator BucleTemporizador()

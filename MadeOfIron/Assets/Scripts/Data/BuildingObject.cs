@@ -1,8 +1,9 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
-using TMPro;
+using static BuildingItemSO;
 
 public class BuildingObject : MonoBehaviour
 {
@@ -145,6 +146,37 @@ public class BuildingObject : MonoBehaviour
         if (healthBar == null)
         {
             gameObject.AddComponent<BuildingHealthBar>();
+        }
+
+        // E) Añadir componente de torreta según el tipo configurado en BuildingItemSO
+        AgregarTorretaDeDefensa();
+    }
+
+    private void AgregarTorretaDeDefensa()
+    {
+        if (buildingData == null || buildingData.turretType == TurretType.None) return;
+        if (GetComponent<DefenseTurret>() != null) return;
+
+        DefenseTurret turret = null;
+        switch (buildingData.turretType)
+        {
+            case TurretType.Centinela:
+                turret = gameObject.AddComponent<TorretaCentinelaTurret>();
+                break;
+            case TurretType.MorteroChatarra:
+                turret = gameObject.AddComponent<MorteroChatarraTurret>();
+                break;
+            case TurretType.BobinaArco:
+                turret = gameObject.AddComponent<BobinaArcoTurret>();
+                break;
+            case TurretType.CanonRailgun:
+                turret = gameObject.AddComponent<CanonRailgunTurret>();
+                break;
+        }
+
+        if (turret != null)
+        {
+            turret.InitializeFromData(buildingData);
         }
     }
 

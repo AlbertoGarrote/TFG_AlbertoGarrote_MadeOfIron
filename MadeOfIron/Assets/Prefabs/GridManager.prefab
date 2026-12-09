@@ -55,6 +55,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c670711ea3e8c0f4c9484912ead31b61, type: 2}
   - {fileID: 11400000, guid: 5b71ecdaaaf208f4e860c6fb87001a82, type: 2}
   - {fileID: 11400000, guid: 98a183cb8b3238b4da05aecf13aaa35b, type: 2}
+  - {fileID: 11400000, guid: 918bbe156ed725640ad24335a97e6cb5, type: 2}
+  - {fileID: 11400000, guid: b3ee3791586625847b518ab06833e49d, type: 2}
+  - {fileID: 11400000, guid: c62fd8d544434374da10e5a56f736101, type: 2}
+  - {fileID: 11400000, guid: dee6114cf417a294b9be5c710dece038, type: 2}
   validPlacementMaterial: {fileID: 2100000, guid: df26406906b47ad4ba501df712c89508, type: 2}
   invalidPlacementMaterial: {fileID: 2100000, guid: d5c1484d15ed0814a9ea329f893a79c5, type: 2}
   restrictSpawnArea: 1

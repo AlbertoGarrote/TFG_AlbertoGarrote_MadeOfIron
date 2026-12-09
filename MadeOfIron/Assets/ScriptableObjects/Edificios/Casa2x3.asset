@@ -23,9 +23,16 @@ MonoBehaviour:
   cost: 50
   requiredLevel: 2
   limitsByLevel:
-  - minPlayerLevel: 2
+  - minPlayerLevel: 1
     maxCount: 3
   buildTimeSeconds: 10
   generaRecursos: 0
   recursosPorSegundo: 5
   capacidadMaximaRecursos: 200
+  turretType: 0
+  attackRange: 10
+  minAttackRange: 0
+  attackDamage: 20
+  fireRate: 1.5
+  splashRadius: 3
+  turretProjectilePrefab: {fileID: 0}

@@ -47,6 +47,24 @@ public class BuildingItemSO : ScriptableObject
     [Min(0f)] public float recursosPorSegundo = 5f;
     [Min(1)] public int capacidadMaximaRecursos = 200;
 
+    public enum TurretType
+    {
+        None,
+        Centinela,
+        MorteroChatarra,
+        BobinaArco,
+        CanonRailgun
+    }
+
+    [Header("Defensa / Torreta")]
+    public TurretType turretType = TurretType.None;
+    public float attackRange = 10f;
+    public float minAttackRange = 0f;      // Para zona muerta del Mortero
+    public float attackDamage = 20f;
+    public float fireRate = 1.5f;          // Disparos por segundo (o ticks en continua)
+    public float splashRadius = 3f;        // Para Mortero de Chatarra
+    public GameObject turretProjectilePrefab;
+
     public bool IsUnlockedForLevel(int playerLevel)
     {
         return playerLevel >= requiredLevel;
