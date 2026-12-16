@@ -99,6 +99,11 @@ MonoBehaviour:
   selectionIndicator: {fileID: 5157017167761668002}
   firePoint: {fileID: 0}
   lockYRotation: 1
+  animator: {fileID: 3855959199751954663}
+  isWalkingParam: isWalking
+  attackTriggerParam: Attack
+  attackImpactDelay: 0.15
+  attackLockDuration: 0.35
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -140,13 +145,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4873547388354133712}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalRotation: {x: 0.2588191, y: 0, z: 0, w: 0.9659258}
+  m_LocalPosition: {x: 0, y: 0.456, z: 0.076}
   m_LocalScale: {x: 4, y: 4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1353500256715983553}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 30, y: 0, z: 0}
 --- !u!212 &5829344422989864684
 SpriteRenderer:
   serializedVersion: 2

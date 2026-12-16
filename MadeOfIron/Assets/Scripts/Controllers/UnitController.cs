@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -21,6 +22,15 @@ public class UnitController : MonoBehaviour
     public Transform firePoint;
     public bool lockYRotation = true;
 
+    [Header("Animación y Sincronización de Ataque")]
+    public Animator animator;
+    public string isWalkingParam = "isWalking";
+    public string attackTriggerParam = "Attack";
+    [Tooltip("Segundos desde que empieza la animación de ataque hasta que se aplica el daño/disparo.")]
+    public float attackImpactDelay = 0.15f;
+    [Tooltip("Segundos totales que la unidad permanece quieta y firme durante su animación de ataque.")]
+    public float attackLockDuration = 0.35f;
+
     protected MusicSoundManager soundController;
 
     [Header("Configuración de Movimiento y Combate")]
@@ -33,6 +43,7 @@ public class UnitController : MonoBehaviour
     public float surroundRadiusPadding = 0.6f;
 
     public bool IsSelected { get; private set; }
+    public bool IsAttacking { get; private set; }
 
     protected float currentHealth;
     public float CurrentHealth => currentHealth;
@@ -54,6 +65,9 @@ public class UnitController : MonoBehaviour
     private float? platoonMarchSpeedOverride = null;
     private static readonly Collider[] overlapBuffer = new Collider[32];
 
+    private Coroutine pendingAttackCoroutine;
+    private int defaultAvoidancePriority = 50;
+
     [Header("Balística de Proyectiles")]
     public ProjectileTrajectoryMode trajectoryMode = ProjectileTrajectoryMode.Direct;
     public float projectileSpeedMultiplier = 1f;
@@ -62,10 +76,19 @@ public class UnitController : MonoBehaviour
     protected virtual void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        if (agent != null)
+        {
+            defaultAvoidancePriority = agent.avoidancePriority;
+        }
 
         if (spriteRenderer == null)
         {
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
         }
 
         soundController = ServiceLocator.Get<MusicSoundManager>();
@@ -142,31 +165,57 @@ public class UnitController : MonoBehaviour
             hasSurroundOffset = false;
         }
 
-        scanTimer -= Time.deltaTime;
-        if (scanTimer <= 0f)
+        if (IsAttacking)
         {
-            scanTimer = 0.2f;
-            EvaluarAutoAtaque();
+            // Mientras ataca, permanece anclada en su sitio
+            if (agent != null && agent.isActiveAndEnabled)
+            {
+                agent.isStopped = true;
+                agent.velocity = Vector3.zero;
+            }
+        }
+        else
+        {
+            scanTimer -= Time.deltaTime;
+            if (scanTimer <= 0f)
+            {
+                scanTimer = 0.2f;
+                EvaluarAutoAtaque();
+            }
+
+            if (targetBuilding != null)
+            {
+                GestionarOrdenAtaque();
+            }
+            else if (isAttackMoving && hasAttackMoveDestination)
+            {
+                GestionarAttackMove();
+            }
+            else if (agent != null && !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.05f)
+            {
+                ResetToBaseSpeed();
+            }
         }
 
-        if (targetBuilding != null)
-        {
-            GestionarOrdenAtaque();
-        }
-        else if (isAttackMoving && hasAttackMoveDestination)
-        {
-            GestionarAttackMove();
-        }
-        else if (agent != null && !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.05f)
-        {
-            ResetToBaseSpeed();
-        }
-
+        ActualizarAnimacionMovimiento();
         OnUnitUpdate();
         HandleSpriteFlip();
     }
 
     protected virtual void OnUnitUpdate() { }
+
+    private void ActualizarAnimacionMovimiento()
+    {
+        if (animator == null || string.IsNullOrEmpty(isWalkingParam)) return;
+
+        bool moving = !IsAttacking &&
+                      agent != null &&
+                      agent.isActiveAndEnabled &&
+                      !agent.isStopped &&
+                      agent.velocity.sqrMagnitude > movementThreshold * movementThreshold;
+
+        animator.SetBool(isWalkingParam, moving);
+    }
 
     public void SetSelected(bool selected)
     {
@@ -185,6 +234,8 @@ public class UnitController : MonoBehaviour
 
     public virtual void MoveToDestination(Vector3 destination)
     {
+        CancelarAtaqueEnCurso();
+
         isAttackMoving = false;
         hasAttackMoveDestination = false;
         targetBuilding = null;
@@ -202,6 +253,8 @@ public class UnitController : MonoBehaviour
 
     public virtual void AttackMoveToDestination(Vector3 destination)
     {
+        CancelarAtaqueEnCurso();
+
         isAttackMoving = true;
         hasAttackMoveDestination = true;
         attackMoveStartPos = transform.position;
@@ -223,6 +276,11 @@ public class UnitController : MonoBehaviour
     {
         if (building == null || unitData == null) return;
 
+        if (forcedTargetBuilding != building)
+        {
+            CancelarAtaqueEnCurso();
+        }
+
         isAttackMoving = false;
         hasAttackMoveDestination = false;
         forcedTargetBuilding = building;
@@ -230,7 +288,7 @@ public class UnitController : MonoBehaviour
         hasSurroundOffset = false;
         surroundTimer = 0f;
 
-        if (agent != null && agent.isActiveAndEnabled)
+        if (!IsAttacking && agent != null && agent.isActiveAndEnabled)
         {
             AplicarVelocidadAgent();
             agent.stoppingDistance = Mathf.Max(0.4f, unitData.attackRange * 0.85f);
@@ -384,13 +442,14 @@ public class UnitController : MonoBehaviour
             if (agent != null && agent.isActiveAndEnabled && !agent.isStopped)
             {
                 agent.isStopped = true;
+                agent.velocity = Vector3.zero;
                 agent.ResetPath();
             }
 
-            if (attackTimer <= 0f)
+            if (attackTimer <= 0f && !IsAttacking)
             {
-                EjecutarAtaque();
                 attackTimer = unitData.attackCooldown;
+                IniciarAtaqueConDelay();
             }
         }
         else
@@ -412,6 +471,75 @@ public class UnitController : MonoBehaviour
                 agent.isStopped = false;
                 agent.SetDestination(CalcularPuntoDeAproximacion(targetBuilding));
             }
+        }
+    }
+
+    protected virtual void IniciarAtaqueConDelay()
+    {
+        if (pendingAttackCoroutine != null)
+        {
+            StopCoroutine(pendingAttackCoroutine);
+        }
+
+        pendingAttackCoroutine = StartCoroutine(RutinaAtaqueFirmes());
+    }
+
+    private IEnumerator RutinaAtaqueFirmes()
+    {
+        IsAttacking = true;
+
+        // Bloquear desplazamiento y subir prioridad para que aliados no la empujen
+        if (agent != null && agent.isActiveAndEnabled)
+        {
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+            agent.avoidancePriority = 1;
+        }
+
+        if (animator != null && !string.IsNullOrEmpty(attackTriggerParam))
+        {
+            animator.SetTrigger(attackTriggerParam);
+        }
+
+        float delay = Mathf.Max(0f, attackImpactDelay);
+        if (delay > 0f)
+        {
+            yield return new WaitForSeconds(delay);
+        }
+
+        if (targetBuilding != null && targetBuilding.gameObject.activeInHierarchy && unitData != null)
+        {
+            EjecutarAtaque();
+        }
+
+        float extraLock = Mathf.Max(0f, attackLockDuration - delay);
+        if (extraLock > 0f)
+        {
+            yield return new WaitForSeconds(extraLock);
+        }
+
+        FinalizarEstadoAtaque();
+    }
+
+    protected void CancelarAtaqueEnCurso()
+    {
+        if (pendingAttackCoroutine != null)
+        {
+            StopCoroutine(pendingAttackCoroutine);
+            pendingAttackCoroutine = null;
+        }
+
+        FinalizarEstadoAtaque();
+    }
+
+    private void FinalizarEstadoAtaque()
+    {
+        IsAttacking = false;
+        pendingAttackCoroutine = null;
+
+        if (agent != null)
+        {
+            agent.avoidancePriority = defaultAvoidancePriority;
         }
     }
 
@@ -561,7 +689,7 @@ public class UnitController : MonoBehaviour
 
         Vector3 worldVelocity = new Vector3(agent.velocity.x, 0f, agent.velocity.z);
 
-        if (worldVelocity.sqrMagnitude > movementThreshold * movementThreshold)
+        if (!IsAttacking && worldVelocity.sqrMagnitude > movementThreshold * movementThreshold)
         {
             Vector3 cameraRelativeVelocity = mainCamera.transform.InverseTransformDirection(worldVelocity);
             if (cameraRelativeVelocity.x > 0.05f) spriteRenderer.flipX = false;
