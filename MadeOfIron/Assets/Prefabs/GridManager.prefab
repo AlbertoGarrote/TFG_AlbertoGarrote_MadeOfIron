@@ -63,9 +63,9 @@ MonoBehaviour:
   invalidPlacementMaterial: {fileID: 2100000, guid: d5c1484d15ed0814a9ea329f893a79c5, type: 2}
   restrictSpawnArea: 1
   spawnBlockStartX: 0
-  spawnBlockStartZ: 13
-  spawnBlockWidth: 15
-  spawnBlockLength: 25
+  spawnBlockStartZ: 0
+  spawnBlockWidth: 20
+  spawnBlockLength: 50
 --- !u!114 &3817430154711559251
 MonoBehaviour:
   m_ObjectHideFlags: 0

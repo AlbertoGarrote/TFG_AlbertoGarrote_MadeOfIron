@@ -14,17 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingItemSO
   buildingId: 6
   buildingName: Bobina
-  icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  icon: {fileID: 21300000, guid: 10d36864eb702714381e8a8d4db52d8f, type: 3}
   width: 3
   length: 3
   ignoraPorcentajeDestruccion: 0
   maxHealth: 300
   prefab: {fileID: 5986674927849162103, guid: 6bb00a0115f6b0e48a53e054e668d0f4, type: 3}
-  cost: 50
-  requiredLevel: 1
+  cost: 2000
+  requiredLevel: 7
   limitsByLevel:
-  - minPlayerLevel: 1
-    maxCount: 3
+  - minPlayerLevel: 7
+    maxCount: 1
+  - minPlayerLevel: 9
+    maxCount: 2
   buildTimeSeconds: 10
   generaRecursos: 0
   recursosPorSegundo: 0.5

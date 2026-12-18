@@ -14,17 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingItemSO
   buildingId: 3
   buildingName: House
-  icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  icon: {fileID: 21300000, guid: e9000e7ee188fc245a747053aa3610a7, type: 3}
   width: 2
   length: 3
   ignoraPorcentajeDestruccion: 0
   maxHealth: 300
   prefab: {fileID: 1343314614260101425, guid: 50c3bc988eb8dcd45964e4c98da01fb7, type: 3}
   cost: 50
-  requiredLevel: 2
+  requiredLevel: 1
   limitsByLevel:
   - minPlayerLevel: 1
+    maxCount: 1
+  - minPlayerLevel: 2
+    maxCount: 2
+  - minPlayerLevel: 4
     maxCount: 3
+  - minPlayerLevel: 6
+    maxCount: 4
+  - minPlayerLevel: 8
+    maxCount: 5
+  - minPlayerLevel: 10
+    maxCount: 6
   buildTimeSeconds: 10
   generaRecursos: 0
   recursosPorSegundo: 5

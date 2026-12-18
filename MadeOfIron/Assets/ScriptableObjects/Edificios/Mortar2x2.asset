@@ -14,17 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingItemSO
   buildingId: 5
   buildingName: Mortar
-  icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  icon: {fileID: 21300000, guid: 4ebbe1de5491e3141aed9d23301d714a, type: 3}
   width: 2
   length: 2
   ignoraPorcentajeDestruccion: 0
   maxHealth: 300
   prefab: {fileID: 5986674927849162103, guid: 3c7c895106f172c43a41a0421c0ccfb6, type: 3}
-  cost: 50
-  requiredLevel: 1
+  cost: 400
+  requiredLevel: 2
   limitsByLevel:
-  - minPlayerLevel: 1
+  - minPlayerLevel: 2
+    maxCount: 1
+  - minPlayerLevel: 4
+    maxCount: 2
+  - minPlayerLevel: 6
     maxCount: 3
+  - minPlayerLevel: 9
+    maxCount: 4
   buildTimeSeconds: 10
   generaRecursos: 0
   recursosPorSegundo: 0.5

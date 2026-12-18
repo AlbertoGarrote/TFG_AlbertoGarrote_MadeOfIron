@@ -408,8 +408,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 677, y: 367}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 726.1156, y: 196.75317}
+  m_SizeDelta: {x: 390.5201, y: 610.3487}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &109571792
 MonoBehaviour:
@@ -428,10 +428,10 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 0
-  m_Spacing: 0
-  m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
+  m_ChildAlignment: 2
+  m_Spacing: 1
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
   m_ChildControlHeight: 0
   m_ChildScaleWidth: 0
@@ -631,17 +631,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Ej\xE9rcito"
+  m_text: "EJ\xC9RCITO"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b4990f5799a650643a330c86976afc44, type: 2}
-  m_sharedMaterial: {fileID: -2186118581816543807, guid: b4990f5799a650643a330c86976afc44, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
+  m_sharedMaterial: {fileID: 6076389017091707362, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294964439
+  m_fontColor: {r: 0.8443396, g: 0.95734805, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -658,8 +658,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
-  m_fontSizeBase: 35
+  m_fontSize: 100
+  m_fontSizeBase: 100
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -671,7 +671,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -40
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -1042,15 +1042,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "CERRAR SESI\xD3N"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b4990f5799a650643a330c86976afc44, type: 2}
-  m_sharedMaterial: {fileID: -2186118581816543807, guid: b4990f5799a650643a330c86976afc44, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
+  m_sharedMaterial: {fileID: 6076389017091707362, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294964439
+  m_fontColor: {r: 0.8443396, g: 0.95734805, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1067,8 +1067,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25
-  m_fontSizeBase: 25
+  m_fontSize: 55
+  m_fontSizeBase: 55
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1080,7 +1080,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 30
+  m_lineSpacing: -40
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -1106,7 +1106,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: -10.592155, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -1473,17 +1473,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Cancelar compra
+  m_text: CANCELAR COMPRA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b4990f5799a650643a330c86976afc44, type: 2}
-  m_sharedMaterial: {fileID: -2186118581816543807, guid: b4990f5799a650643a330c86976afc44, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
+  m_sharedMaterial: {fileID: 6076389017091707362, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294964439
+  m_fontColor: {r: 0.8443396, g: 0.95734805, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1500,8 +1500,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35.6
-  m_fontSizeBase: 35.6
+  m_fontSize: 74.47
+  m_fontSizeBase: 74.47
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1513,7 +1513,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -40
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -1954,7 +1954,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -6}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &403826681
@@ -1977,17 +1977,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Volver a \"Exploraci\xF3n\""
+  m_text: "VOLVER A MODO \"EXPLORACI\xD3N\""
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b4990f5799a650643a330c86976afc44, type: 2}
-  m_sharedMaterial: {fileID: -2186118581816543807, guid: b4990f5799a650643a330c86976afc44, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
+  m_sharedMaterial: {fileID: 6076389017091707362, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294964439
+  m_fontColor: {r: 0.8443396, g: 0.95734805, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2004,8 +2004,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25
-  m_fontSizeBase: 25
+  m_fontSize: 60
+  m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2017,7 +2017,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -40
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -5274,8 +5274,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -475, y: -241}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -0.00002861, y: -335}
+  m_SizeDelta: {x: 1115.3275, y: 264.4388}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1107657295
 MonoBehaviour:
@@ -5297,7 +5297,7 @@ MonoBehaviour:
   m_ChildAlignment: 4
   m_Spacing: 0
   m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
+  m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
   m_ChildControlHeight: 0
   m_ChildScaleWidth: 0
@@ -5434,19 +5434,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'ATACAR
-
-'
+  m_text: ATACAR
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b4990f5799a650643a330c86976afc44, type: 2}
-  m_sharedMaterial: {fileID: -2186118581816543807, guid: b4990f5799a650643a330c86976afc44, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
+  m_sharedMaterial: {fileID: 6076389017091707362, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294964439
+  m_fontColor: {r: 0.8443396, g: 0.95734805, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5463,8 +5461,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 40
-  m_fontSizeBase: 40
+  m_fontSize: 100
+  m_fontSizeBase: 100
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -5476,7 +5474,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -40
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -7198,10 +7196,10 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 500
   field of view: 60
   orthographic: 0
-  orthographic size: 5
+  orthographic size: 12
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -7225,13 +7223,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1330963107}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.39044833, y: 0.34682897, z: -0.161729, w: 0.8373192}
-  m_LocalPosition: {x: 28.6, y: 10, z: 17.9}
+  m_LocalRotation: {x: 0.35355338, y: 0.35355338, z: -0.1464466, w: 0.8535535}
+  m_LocalPosition: {x: 16.8, y: 10.5, z: 30.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50, y: 45, z: 0}
+  m_LocalEulerAnglesHint: {x: 45, y: 45, z: 0}
 --- !u!114 &1330963111
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7991,32 +7989,32 @@ MonoBehaviour:
     nivelDesbloqueo: 1
   - idTropa: Demoledor
     prefabTropa: {fileID: 1125555183427129416, guid: b7a16f344b22d8743ba73b8a540b0da3, type: 3}
-    costeEspacio: 1
-    nivelDesbloqueo: 1
+    costeEspacio: 2
+    nivelDesbloqueo: 2
   - idTropa: Acorazado
     prefabTropa: {fileID: 1125555183427129416, guid: 070bed6cc2e8e4a448e3f88231a803b6, type: 3}
-    costeEspacio: 1
-    nivelDesbloqueo: 1
+    costeEspacio: 3
+    nivelDesbloqueo: 2
   - idTropa: Artillero
     prefabTropa: {fileID: 1125555183427129416, guid: 412bc0cb9ea5f0a4a9752c9982802d0a, type: 3}
-    costeEspacio: 1
-    nivelDesbloqueo: 1
+    costeEspacio: 4
+    nivelDesbloqueo: 3
   - idTropa: Rastreador
     prefabTropa: {fileID: 1125555183427129416, guid: dc5ecec18fac28e4484ac6f7281bd69f, type: 3}
     costeEspacio: 1
-    nivelDesbloqueo: 1
+    nivelDesbloqueo: 4
   - idTropa: Mecanico
     prefabTropa: {fileID: 1125555183427129416, guid: 1ad1eabeee6f2374f99ea04745861a21, type: 3}
-    costeEspacio: 1
-    nivelDesbloqueo: 1
+    costeEspacio: 3
+    nivelDesbloqueo: 5
   - idTropa: Coloso
     prefabTropa: {fileID: 1125555183427129416, guid: 4fa83678bf5946142b076b1b44f991ef, type: 3}
-    costeEspacio: 1
-    nivelDesbloqueo: 1
+    costeEspacio: 6
+    nivelDesbloqueo: 7
   pelotones: []
   pelotonActivoIndex: 0
-  capacidadBasePorPeloton: 10
-  incrementoCapacidadPorNivel: 2
+  capacidadBasePorPeloton: 3
+  incrementoCapacidadPorNivel: 1
 --- !u!4 &1417934639
 Transform:
   m_ObjectHideFlags: 0
@@ -9408,17 +9406,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Recoger Recursos
+  m_text: RECOGER RECURSOS
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b4990f5799a650643a330c86976afc44, type: 2}
-  m_sharedMaterial: {fileID: -2186118581816543807, guid: b4990f5799a650643a330c86976afc44, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
+  m_sharedMaterial: {fileID: 6076389017091707362, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294964439
+  m_fontColor: {r: 0.8443396, g: 0.95734805, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9435,8 +9433,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35.6
-  m_fontSizeBase: 35.6
+  m_fontSize: 74.47
+  m_fontSizeBase: 74.47
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -9448,7 +9446,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -40
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -12053,15 +12051,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: Recolocar Edificio
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b4990f5799a650643a330c86976afc44, type: 2}
-  m_sharedMaterial: {fileID: -2186118581816543807, guid: b4990f5799a650643a330c86976afc44, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
+  m_sharedMaterial: {fileID: 6076389017091707362, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294964439
+  m_fontColor: {r: 0.8443396, g: 0.95734805, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -12078,8 +12076,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35.6
-  m_fontSizeBase: 35.6
+  m_fontSize: 74.47
+  m_fontSizeBase: 74.47
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -12091,7 +12089,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -40
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -12617,7 +12615,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -12}
+  m_AnchoredPosition: {x: 0, y: 1.699997}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2145792771
@@ -12642,15 +12640,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: TIENDA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b4990f5799a650643a330c86976afc44, type: 2}
-  m_sharedMaterial: {fileID: -2186118581816543807, guid: b4990f5799a650643a330c86976afc44, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
+  m_sharedMaterial: {fileID: 6076389017091707362, guid: 3c9069f8327aadf4bb1872be9d8a6dd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294964439
+  m_fontColor: {r: 0.8443396, g: 0.95734805, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -12667,8 +12665,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35.6
-  m_fontSizeBase: 35.6
+  m_fontSize: 100
+  m_fontSizeBase: 100
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -12680,7 +12678,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -40
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -12770,18 +12768,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3131732722060098608, guid: cb5b68aa7df66f945a729cdf12f231b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3534182162488411051, guid: cb5b68aa7df66f945a729cdf12f231b1, type: 3}
-      propertyPath: spawnBlockWidth
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 3534182162488411051, guid: cb5b68aa7df66f945a729cdf12f231b1, type: 3}
-      propertyPath: spawnBlockLength
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: 3534182162488411051, guid: cb5b68aa7df66f945a729cdf12f231b1, type: 3}
-      propertyPath: spawnBlockStartZ
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
