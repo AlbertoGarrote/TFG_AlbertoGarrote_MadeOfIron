@@ -16,29 +16,32 @@ public struct TropaPrefabData
 
 public class AttackSceneManager : MonoBehaviour
 {
+    private const int ExpPorEdificioObjetivo = 5;
+
     [Header("Catálogo de Prefabs de Tropas para la Batalla")]
     [SerializeField] private List<TropaPrefabData> catalogoPrefabsTropas = new List<TropaPrefabData>();
 
     [Header("UI de Batalla y Progreso")]
     [SerializeField] private TextMeshProUGUI textoTemporizador;
     [SerializeField] private TextMeshProUGUI textoPorcentajeDestruccion;
-    [SerializeField] private TextMeshProUGUI textoBotinActual;     // Cuánto llevas robado en tiempo real
-    [SerializeField] private TextMeshProUGUI textoBotinMaximo;      // Máximo posible a robar (30%)
+    [SerializeField] private TextMeshProUGUI textoBotinActual;
+    [SerializeField] private TextMeshProUGUI textoBotinMaximo;
 
     [SerializeField] private GameObject panelFinBatalla;
     [SerializeField] private TextMeshProUGUI textoResultadoFinBatalla;
-    [SerializeField] private TextMeshProUGUI textoBotiginRobadoFinal; // Total robado al terminar
+    [SerializeField] private TextMeshProUGUI textoBotiginRobadoFinal;
     [SerializeField] private float duracionBatallaSegundos = 60f;
 
     [Header("Economía de Ataque Real")]
-    private int recursosTotalesBaseEnemiga = 0; // Se extraerá del JSON del defensor
-    private string usernameDefensor = "";     // Nombre del defensor para descontarle los recursos
+    private int recursosTotalesBaseEnemiga = 0;
+    private string usernameDefensor = "";
 
     private float tiempoRestante;
     private bool batallaTerminada = false;
 
     private int totalEdificiosObjetivo = 0;
     private int edificiosDestruidos = 0;
+    private int expGanadaEnBatalla = 0;
 
     private int botinMaximoPosible = 0;
 
@@ -64,6 +67,7 @@ public class AttackSceneManager : MonoBehaviour
     {
         if (panelFinBatalla != null) panelFinBatalla.SetActive(false);
         tiempoRestante = duracionBatallaSegundos;
+        expGanadaEnBatalla = 0;
 
         yield return null;
 
@@ -82,10 +86,9 @@ public class AttackSceneManager : MonoBehaviour
         }
         else
         {
-            recursosTotalesBaseEnemiga = 2000; // Respaldo por defecto si no hay JSON
+            recursosTotalesBaseEnemiga = 2000;
         }
 
-        // Calculamos el botín máximo posible (30% de los recursos reales de la base enemiga)
         botinMaximoPosible = Mathf.RoundToInt(recursosTotalesBaseEnemiga * 0.30f);
 
         CalcularEdificiosObjetivo();
@@ -102,7 +105,6 @@ public class AttackSceneManager : MonoBehaviour
 
     private void LoadBaseAndEconomyFromJSON(string jsonContent)
     {
-        // 1. Extraer la economía y el nombre del defensor desde el JSON completo (PlayerData)
         try
         {
             PlayerData playerDataEnemigo = JsonUtility.FromJson<PlayerData>(jsonContent);
@@ -119,7 +121,6 @@ public class AttackSceneManager : MonoBehaviour
             recursosTotalesBaseEnemiga = 2000;
         }
 
-        // 2. Instanciar los edificios en la grilla usando la estructura de guardado
         GridPlacementManager pManager = GetPlacementManager();
         if (pManager == null) return;
 
@@ -172,6 +173,7 @@ public class AttackSceneManager : MonoBehaviour
     {
         edificioRoto.OnBuildingDestroyed -= RegistrarEdificioDestruido;
         edificiosDestruidos++;
+        expGanadaEnBatalla += ExpPorEdificioObjetivo;
         ActualizarUIProgresoYBotin();
 
         if (totalEdificiosObjetivo > 0 && edificiosDestruidos >= totalEdificiosObjetivo)
@@ -189,7 +191,6 @@ public class AttackSceneManager : MonoBehaviour
     private int CalcularBotinActual()
     {
         float porcentaje = ObtenerPorcentajeActual();
-        // Escala proporcionalmente al % de destrucción respecto al máximo del 30% de los recursos del enemigo
         float proporcionRobo = (porcentaje / 100f) * 0.30f;
         return Mathf.RoundToInt(recursosTotalesBaseEnemiga * proporcionRobo);
     }
@@ -241,23 +242,21 @@ public class AttackSceneManager : MonoBehaviour
 
         int recursosRobados = CalcularBotinActual();
 
-        // 1. Sumar los recursos al jugador atacante actual a través del GameManager
         var gameManager = GameManager.Instance;
         if (gameManager != null)
         {
             gameManager.AñadirRecursos(recursosRobados);
+            gameManager.AñadirExp(expGanadaEnBatalla);
         }
 
-        // 2. Restar los recursos robados al archivo JSON individual del jugador defensor
         if (!string.IsNullOrEmpty(usernameDefensor) && recursosRobados > 0)
         {
             RestarRecursosAJugadorDefensor(usernameDefensor, recursosRobados);
         }
 
-        // 3. Mostrar el resultado en el panel de fin de batalla
         if (textoBotiginRobadoFinal != null)
         {
-            textoBotiginRobadoFinal.text = $"¡Has conseguido {recursosRobados} recursos robados!";
+            textoBotiginRobadoFinal.text = $"¡Has conseguido {recursosRobados} recursos robados y {expGanadaEnBatalla} XP!";
         }
 
         if (panelFinBatalla != null)
@@ -278,10 +277,8 @@ public class AttackSceneManager : MonoBehaviour
 
             if (defensorData != null)
             {
-                // Restamos asegurando que los recursos del defensor nunca bajen de 0
                 defensorData.recursos = Mathf.Max(0, defensorData.recursos - cantidadRestar);
 
-                // Guardamos los cambios en el archivo JSON del defensor
                 string jsonOutput = JsonUtility.ToJson(defensorData, true);
                 File.WriteAllText(filePath, jsonOutput);
 
@@ -429,7 +426,6 @@ public class AttackSceneManager : MonoBehaviour
 
     private IEnumerator VigilarMuerteUnidad(GameObject unidadObj)
     {
-        // Espera hasta que el GameObject de la unidad se destruya o desactive por muerte
         while (unidadObj != null && unidadObj.activeInHierarchy)
         {
             yield return null;

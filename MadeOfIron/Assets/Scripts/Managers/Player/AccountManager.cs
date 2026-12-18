@@ -58,7 +58,7 @@ public class AccountManager : MonoBehaviour
             password = password, // Guardado en texto plano por ahora
             playerLevel = 1,
             currentExp = 0,
-            recursos = 500, // Recursos iniciales ("Chatarra")
+            recursos = 1000, // Recursos iniciales ("Chatarra")
             hasCompletedTutorial = false,
             placedBuildings = new List<PlacedBuildingData>()
         };
@@ -143,5 +143,29 @@ public class AccountManager : MonoBehaviour
     {
         string safeUsername = username.Trim().ToLower();
         return Path.Combine(Application.persistentDataPath, $"save_{safeUsername}.json");
+    }
+
+    public int GetExpRequiredForLevel(int level)
+    {
+        return (Mathf.Max(1, level) * 100)/2;
+    }
+
+    public void AddExperience(int amount)
+    {
+        if (CurrentPlayerData == null || amount <= 0) return;
+
+        CurrentPlayerData.currentExp = Mathf.Max(0, CurrentPlayerData.currentExp) + amount;
+
+        while (CurrentPlayerData.playerLevel < 10)
+        {
+            int needed = GetExpRequiredForLevel(CurrentPlayerData.playerLevel);
+            if (CurrentPlayerData.currentExp < needed) break;
+
+            CurrentPlayerData.currentExp -= needed;
+            CurrentPlayerData.playerLevel++;
+        }
+
+        SaveCurrentPlayerData();
+        UIManager.Instance?.RefreshPlayerInfo();
     }
 }

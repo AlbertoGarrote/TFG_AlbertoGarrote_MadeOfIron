@@ -36,6 +36,9 @@ public class UIManager : MonoBehaviour
     [Header("Textos de UI")]
     [SerializeField] private TextMeshProUGUI textoRecursosGlobales;
     [SerializeField] private TextMeshProUGUI textoPendientesColocar;
+    [SerializeField] private TextMeshProUGUI textoNombreJugador;
+    [SerializeField] private TextMeshProUGUI textoNivelJugador;
+    [SerializeField] private TextMeshProUGUI textoExperienciaJugador;
 
     [Header("Referencias a Managers")]
     public GridPlacementManager placementManager;
@@ -71,6 +74,7 @@ public class UIManager : MonoBehaviour
         {
             gameManager.OnStateChanged += HandleStateChanged;
             gameManager.OnResourcesChanged += HandleResourcesChanged;
+            gameManager.OnExpChanged += HandleExpChanged;
             HandleStateChanged(gameManager.CurrentState);
             ActualizarTextoRecursos(gameManager.GetPlayerResources());
         }
@@ -113,6 +117,7 @@ public class UIManager : MonoBehaviour
             saveLoadManager.CargarBaseDelUsuario();
         }
 
+        ActualizarInfoJugador();
         RefreshShopUI();
         RefreshRelocationUI();
         ActualizarEstadoBotonAtaque();
@@ -133,6 +138,7 @@ public class UIManager : MonoBehaviour
         {
             gameManager.OnStateChanged -= HandleStateChanged;
             gameManager.OnResourcesChanged -= HandleResourcesChanged;
+            gameManager.OnExpChanged -= HandleExpChanged;
         }
 
         var pManager = GetPlacementManager();
@@ -146,7 +152,13 @@ public class UIManager : MonoBehaviour
     private void HandleResourcesChanged(int cantidadActual)
     {
         ActualizarTextoRecursos(cantidadActual);
+        ActualizarInfoJugador();
         RefreshShopUI();
+    }
+
+    private void HandleExpChanged(int level, int exp)
+    {
+        ActualizarInfoJugador();
     }
 
     private void ActualizarTextoRecursos(int cantidadActual)
@@ -154,6 +166,52 @@ public class UIManager : MonoBehaviour
         if (textoRecursosGlobales != null)
         {
             textoRecursosGlobales.text = $"Recursos: {cantidadActual}";
+        }
+    }
+
+    public void RefreshPlayerInfo()
+    {
+        ActualizarInfoJugador();
+    }
+
+    private void ActualizarInfoJugador()
+    {
+        var accountManager = ServiceLocator.Get<AccountManager>() ?? AccountManager.Instance;
+        PlayerData data = accountManager != null ? accountManager.CurrentPlayerData : null;
+
+        var gameManager = ServiceLocator.Get<GameManager>();
+        int fallbackLevel = gameManager != null ? Mathf.Max(1, gameManager.GetPlayerLevel()) : 1;
+
+        string playerName = data != null && !string.IsNullOrWhiteSpace(data.username)
+            ? data.username
+            : "Jugador";
+
+        int level = data != null ? Mathf.Max(1, data.playerLevel) : fallbackLevel;
+        int currentExp = data != null ? Mathf.Max(0, data.currentExp) : 0;
+
+        int xpNeededForNextLevel = accountManager.GetExpRequiredForLevel(level);
+        int clampedExp = Mathf.Clamp(currentExp, 0, xpNeededForNextLevel);
+
+        if (textoNombreJugador != null)
+        {
+            textoNombreJugador.text = playerName;
+        }
+
+        if (textoNivelJugador != null)
+        {
+            textoNivelJugador.text = level.ToString();
+        }
+
+        if (textoExperienciaJugador != null)
+        {
+            if (level < 10)
+            {
+                textoExperienciaJugador.text = $"{clampedExp}/{xpNeededForNextLevel}";
+            }
+            else
+            {
+                textoExperienciaJugador.text = $"{clampedExp}";
+            }
         }
     }
 
@@ -206,10 +264,6 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // ==========================================
-    // SELECCIÓN PARA RECOLOCAR EN EXPLORACIÓN
-    // ==========================================
-
     public void SetSelectedBuildingForRelocation(BuildingObject buildingObj)
     {
         selectedBuildingForRelocation = buildingObj;
@@ -248,10 +302,6 @@ public class UIManager : MonoBehaviour
         ServiceLocator.Get<BuildingSelectionManager>()?.DeselectCurrent();
         pManager.StartRelocatingBuilding(target);
     }
-
-    // ==========================================
-    // RECOGER RECURSOS DE EDIFICIO GENERADOR
-    // ==========================================
 
     public void SetSelectedBuildingForCollect(ResourceGeneratorBuilding generator)
     {
@@ -333,10 +383,6 @@ public class UIManager : MonoBehaviour
 
         ActualizarTextoBotonRecoger(selectedGeneratorForCollect.StoredInt, selectedGeneratorForCollect.Capacity);
     }
-
-    // ==========================================
-    // TIENDA DE EDIFICIOS
-    // ==========================================
 
     public void ToggleShopPanel()
     {
@@ -449,10 +495,6 @@ public class UIManager : MonoBehaviour
         pManager.BeginPurchasePlacementQueue(item, availableQuantity);
         RefreshShopUI();
     }
-
-    // ==========================================
-    // COLA DE RECOLOCACIÓN Y SALIDA DE EDICIÓN
-    // ==========================================
 
     public void RefreshRelocationUI()
     {

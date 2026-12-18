@@ -25,6 +25,7 @@ public class GameManager : MonoBehaviour
 
     public event Action<BaseState> OnStateChanged;
     public event Action<int> OnResourcesChanged;
+    public event Action<int, int> OnExpChanged;
 
     private void Awake()
     {
@@ -37,6 +38,15 @@ public class GameManager : MonoBehaviour
         Instance = this;
         ServiceLocator.Register(this);
         DontDestroyOnLoad(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            ServiceLocator.Unregister<GameManager>();
+            Instance = null;
+        }
     }
 
     public void ChangeState(BaseState newState)
@@ -162,13 +172,28 @@ public class GameManager : MonoBehaviour
 
     public void AñadirExp(int cantidadExp)
     {
+        if (cantidadExp <= 0) return;
+
         var accManager = GetAccountManager();
-        if (accManager != null && accManager.CurrentPlayerData != null)
+        if (accManager == null || accManager.CurrentPlayerData == null) return;
+
+        var data = accManager.CurrentPlayerData;
+        data.playerLevel = Mathf.Max(1, data.playerLevel);
+        data.currentExp = Mathf.Max(0, data.currentExp) + cantidadExp;
+
+        // Comprobar si la XP ganada alcanza para subir de nivel (tope en Nv. 10)
+        while (data.playerLevel < 10)
         {
-            accManager.CurrentPlayerData.currentExp += cantidadExp;
-            accManager.SaveCurrentPlayerData();
-            Debug.Log($"[GameManager] Experiencia añadida. Total Exp: {accManager.CurrentPlayerData.currentExp}");
+            int expNecesaria = accManager.GetExpRequiredForLevel(data.playerLevel);
+            if (data.currentExp < expNecesaria) break;
+
+            data.currentExp -= expNecesaria;
+            data.playerLevel++;
+            Debug.Log($"[GameManager] ¡Subiste al Nivel {data.playerLevel}!");
         }
+
+        accManager.SaveCurrentPlayerData();
+        OnExpChanged?.Invoke(data.playerLevel, data.currentExp);
     }
 
     public bool IsEditing() => CurrentState == BaseState.Editing;
