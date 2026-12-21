@@ -1,43 +1,64 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Camera))]
 public class CameraController : MonoBehaviour
 {
     [Header("Velocidad y Suavizado de Movimiento")]
-    public float moveSpeed = 20f;
+    public float moveSpeed = 30f;
     public float edgeScrollSensitivity = 20f;
     public float smoothTime = 0.15f;
 
-    [Header("Configuración de Zoom (A 45 grados)")]
-    public float zoomSpeed = 30f;
-    public float minHeight = 8f;  // Altura mínima (Zoom In máximo)
-    public float maxHeight = 35f; // Altura máxima (Zoom Out máximo)
+    [Header("Configuración de Zoom Ortográfico")]
+    public float orthoZoomSpeed = 12f;
+    public float zoomSmoothTime = 0.12f;
+    public float minOrthoSize = 6f;   // Zoom In máximo (más cerca)
+    public float maxOrthoSize = 28f;  // Zoom Out máximo (más lejos)
+    [Tooltip("Altura fija de seguridad en Y (no se usa para hacer zoom en ortográfica).")]
+    public float fixedHeightY = 30f;
 
     [Header("Límites del Mapa (50x50 Grid)")]
-    public float minX = -10f;
-    public float maxX = 60f;
-    public float minZ = -10f;
-    public float maxZ = 60f;
+    public float minX = -50f;
+    public float maxX = 50f;
+    public float minZ = -50f;
+    public float maxZ = 50f;
+    [Tooltip("Compensa los límites X/Z según el orthographicSize para evitar bordes vacíos en zoom out.")]
+    public bool clampBoundsByOrthoSize = true;
 
     [Header("Opciones")]
     public bool enableEdgeScrolling = true;
 
+    private Camera cam;
     private Vector3 targetPosition;
     private Vector3 currentVelocity;
 
-    void Start()
+    private float targetOrthoSize;
+    private float orthoVelocity;
+
+    private void Awake()
     {
-        targetPosition = transform.position;
+        cam = GetComponent<Camera>();
+        cam.orthographic = true;
     }
 
-    void Update()
+    private void Start()
+    {
+        targetPosition = transform.position;
+        targetPosition.y = fixedHeightY;
+        transform.position = targetPosition;
+
+        targetOrthoSize = Mathf.Clamp(cam.orthographicSize, minOrthoSize, maxOrthoSize);
+        cam.orthographicSize = targetOrthoSize;
+    }
+
+    private void Update()
     {
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
 
         Vector2 inputDirection = Vector2.zero;
 
-        // 1. Lectura de Entrada (Teclado)
+        // 1. Entrada por teclado
         if (keyboard != null)
         {
             if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) inputDirection.y += 1f;
@@ -46,8 +67,8 @@ public class CameraController : MonoBehaviour
             if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) inputDirection.x += 1f;
         }
 
-        // 2. Lectura de Entrada (Bordes de Pantalla)
-        if (enableEdgeScrolling && mouse != null)
+        // 2. Entrada por bordes de pantalla
+        if (enableEdgeScrolling && mouse != null && Application.isFocused)
         {
             Vector2 mousePos = mouse.position.ReadValue();
 
@@ -57,49 +78,78 @@ public class CameraController : MonoBehaviour
             if (mousePos.y <= edgeScrollSensitivity) inputDirection.y -= 1f;
         }
 
-        inputDirection.Normalize();
+        if (inputDirection.sqrMagnitude > 1f)
+        {
+            inputDirection.Normalize();
+        }
 
-        // 3. CÁLCULO RELATIVO A LA ROTACIÓN DE LA CÁMARA (45°)
+        // 3. Zoom ortográfico suave (In y Out)
+        if (mouse != null)
+        {
+            float scrollY = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(scrollY) > 0.01f)
+            {
+                // Normalizamos un poco el scroll para que ratones con pasos distintos respondan parejo
+                float scrollStep = Mathf.Clamp(scrollY / 120f, -3f, 3f);
+                targetOrthoSize -= scrollStep * orthoZoomSpeed;
+                targetOrthoSize = Mathf.Clamp(targetOrthoSize, minOrthoSize, maxOrthoSize);
+            }
+        }
+
+        float currentOrtho = Mathf.SmoothDamp(cam.orthographicSize, targetOrthoSize, ref orthoVelocity, zoomSmoothTime);
+        cam.orthographicSize = currentOrtho;
+
+        // 4. Movimiento relativo al plano XZ de la cámara (escala ligeramente con el zoom)
         Vector3 camForward = transform.forward;
         Vector3 camRight = transform.right;
-
         camForward.y = 0f;
         camRight.y = 0f;
         camForward.Normalize();
         camRight.Normalize();
 
+        float zoomFactor = Mathf.Lerp(0.65f, 1.35f, Mathf.InverseLerp(minOrthoSize, maxOrthoSize, currentOrtho));
         Vector3 desiredMove = (camForward * inputDirection.y) + (camRight * inputDirection.x);
-        targetPosition += desiredMove * moveSpeed * Time.deltaTime;
+        targetPosition += desiredMove * moveSpeed * zoomFactor * Time.deltaTime;
 
-        // 4. ZOOM HACIA DELANTE / ATRÁS (Siguiendo el vector de visión real de la cámara)
-        // 4. ZOOM HACIA DELANTE / ATRÁS CONTROLADO
-        if (mouse != null)
+        // 5. Clamping de límites X / Z (con compensación opcional por zoom out)
+        float effectiveMinX = minX;
+        float effectiveMaxX = maxX;
+        float effectiveMinZ = minZ;
+        float effectiveMaxZ = maxZ;
+
+        if (clampBoundsByOrthoSize)
         {
-            float scrollValue = mouse.scroll.ReadValue().y;
-            if (Mathf.Abs(scrollValue) > 0.01f)
+            float halfHeight = currentOrtho;
+            float halfWidth = currentOrtho * cam.aspect;
+
+            // Proyección aproximada del radio visible sobre XZ para cámara isométrica
+            float padX = halfWidth * 0.5f;
+            float padZ = halfHeight * 0.65f;
+
+            effectiveMinX = minX + padX;
+            effectiveMaxX = maxX - padX;
+            effectiveMinZ = minZ + padZ;
+            effectiveMaxZ = maxZ - padZ;
+
+            // Si el mapa es más pequeño que el encuadre en zoom out máximo, centramos en vez de invertir min/max
+            if (effectiveMinX > effectiveMaxX)
             {
-                float zoomDelta = scrollValue * zoomSpeed * 0.01f;
+                float centerX = (minX + maxX) * 0.5f;
+                effectiveMinX = effectiveMaxX = centerX;
+            }
 
-                // Calculamos cuál sería la siguiente posición Y si hacemos zoom
-                float nextY = targetPosition.y + (transform.forward.y * zoomDelta);
-
-                // Solo permitimos el movimiento de zoom si estamos dentro del rango permitido
-                if (nextY >= minHeight && nextY <= maxHeight)
-                {
-                    targetPosition += transform.forward * zoomDelta;
-                }
+            if (effectiveMinZ > effectiveMaxZ)
+            {
+                float centerZ = (minZ + maxZ) * 0.5f;
+                effectiveMinZ = effectiveMaxZ = centerZ;
             }
         }
 
-        // 5. CLAMPING DE ALTURA (Y) 
-        // Al moverse en diagonal a 45°, limitar la altura (Y) evita que la cámara atraviese el suelo o suba demasiado.
-        targetPosition.y = Mathf.Clamp(targetPosition.y, minHeight, maxHeight);
+        targetPosition.x = Mathf.Clamp(targetPosition.x, effectiveMinX, effectiveMaxX);
+        targetPosition.z = Mathf.Clamp(targetPosition.z, effectiveMinZ, effectiveMaxZ);
+        targetPosition.y = fixedHeightY;
 
-        // 6. CLAMPING DE LÍMITES EN X y Z (Mapa)
-        targetPosition.x = Mathf.Clamp(targetPosition.x, minX, maxX);
-        targetPosition.z = Mathf.Clamp(targetPosition.z, minZ, maxZ);
-
-        // 7. APLICAR MOVIMIENTO SUAVIZADO (SmoothDamp)
+        // 6. Aplicar movimiento suavizado
         transform.position = Vector3.SmoothDamp(transform.position, targetPosition, ref currentVelocity, smoothTime);
     }
 }
