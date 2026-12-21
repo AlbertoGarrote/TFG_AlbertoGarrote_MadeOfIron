@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7369025458290398532}
   - component: {fileID: 1864212754899724053}
   - component: {fileID: 6502131769155107380}
+  - component: {fileID: 5102368551572209083}
   m_Layer: 7
   m_Name: Tirador_unit
   m_TagString: Untagged
@@ -119,6 +120,25 @@ MonoBehaviour:
   projectileSpeedMultiplier: 1
   arcHeight: 2.5
   multiplicadorTercerDisparo: 1.6
+--- !u!114 &5102368551572209083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1125555183427129416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb2ee301805160e438e0d71b36306dc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitHealthBar
+  barSize: {x: 0.65, y: 0.08}
+  heightOffset: 1.65
+  hideWhenFull: 1
+  backgroundColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.8}
+  highHealthColor: {r: 0.2, g: 0.85, b: 0.35, a: 1}
+  midHealthColor: {r: 0.95, g: 0.75, b: 0.15, a: 1}
+  lowHealthColor: {r: 0.9, g: 0.2, b: 0.2, a: 1}
 --- !u!1 &4873547388354133712
 GameObject:
   m_ObjectHideFlags: 0
