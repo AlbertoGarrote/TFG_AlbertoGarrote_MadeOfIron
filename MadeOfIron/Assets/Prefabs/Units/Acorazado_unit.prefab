@@ -116,6 +116,12 @@ MonoBehaviour:
   maxAttackMoveLateralOffset: 2.5
   surroundRepositionInterval: 1.1
   surroundRadiusPadding: 0.6
+  formationArrivalTolerance: 0.85
+  stuckAttackTimeout: 1.5
+  targetBlacklistDuration: 4.5
+  siegeArcSpread: 1.6
+  allySeparationRadius: 0.9
+  allySeparationStrength: 0.8
   trajectoryMode: 0
   projectileSpeedMultiplier: 1
   arcHeight: 2.5
@@ -135,6 +141,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealthBar
   barSize: {x: 0.65, y: 0.08}
   heightOffset: 1.65
+  fixedRotationEuler: {x: 30, y: 0, z: 0}
   hideWhenFull: 1
   backgroundColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.8}
   highHealthColor: {r: 0.2, g: 0.85, b: 0.35, a: 1}

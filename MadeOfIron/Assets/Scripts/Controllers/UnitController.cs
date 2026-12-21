@@ -42,8 +42,19 @@ public class UnitController : MonoBehaviour
     public float surroundRepositionInterval = 1.1f;
     public float surroundRadiusPadding = 0.6f;
 
+    [Header("GameFeel: Formación y Anti-Atascos")]
+    public float formationArrivalTolerance = 0.85f;
+    public float stuckAttackTimeout = 2.2f;
+    public float targetBlacklistDuration = 4.5f;
+    public float siegeArcSpread = 1.6f;
+    public float allySeparationRadius = 0.9f;
+    public float allySeparationStrength = 0.8f;
+    [Tooltip("Margen tras una orden de movimiento en el que no se re-engancha un objetivo al instante.")]
+    public float moveOrderGracePeriod = 0.6f;
+
     public bool IsSelected { get; private set; }
     public bool IsAttacking { get; private set; }
+    public bool HasActiveCombatTarget => targetBuilding != null;
 
     protected float currentHealth;
     public float CurrentHealth => currentHealth;
@@ -52,15 +63,23 @@ public class UnitController : MonoBehaviour
     protected float attackTimer;
     private float scanTimer;
     private float surroundTimer;
+    private float separationTimer;
+    private float moveOrderGraceTimer;
 
     protected Transform targetBuilding;
     protected Transform forcedTargetBuilding;
     private bool isAttackMoving = false;
+    private bool isInFormationMarch = false;
+    private Vector3 formationDestination;
     private Vector3 attackMoveStartPos;
     private Vector3 attackMoveDestination;
     private bool hasAttackMoveDestination = false;
     private Vector3 currentSurroundOffset = Vector3.zero;
     private bool hasSurroundOffset = false;
+
+    private float timeWithoutAttackingTarget = 0f;
+    private Transform lastTrackedTarget = null;
+    private readonly Dictionary<Transform, float> blacklistedTargets = new Dictionary<Transform, float>();
 
     private float? platoonMarchSpeedOverride = null;
     private static readonly Collider[] overlapBuffer = new Collider[32];
@@ -78,7 +97,9 @@ public class UnitController : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         if (agent != null)
         {
-            defaultAvoidancePriority = agent.avoidancePriority;
+            defaultAvoidancePriority = PlatoonFormationHelper.GetFrontlinePriority(this) * 10 + 20;
+            agent.avoidancePriority = defaultAvoidancePriority;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
         }
 
         if (spriteRenderer == null)
@@ -158,16 +179,23 @@ public class UnitController : MonoBehaviour
             attackTimer -= Time.deltaTime;
         }
 
+        if (moveOrderGraceTimer > 0f)
+        {
+            moveOrderGraceTimer -= Time.deltaTime;
+        }
+
+        LimpiarBlacklistExpirada();
+
         if (targetBuilding == null || !targetBuilding.gameObject.activeInHierarchy)
         {
             targetBuilding = null;
             forcedTargetBuilding = null;
             hasSurroundOffset = false;
+            timeWithoutAttackingTarget = 0f;
         }
 
         if (IsAttacking)
         {
-            // Mientras ataca, permanece anclada en su sitio
             if (agent != null && agent.isActiveAndEnabled)
             {
                 agent.isStopped = true;
@@ -191,9 +219,20 @@ public class UnitController : MonoBehaviour
             {
                 GestionarAttackMove();
             }
+            else if (isInFormationMarch && agent != null && agent.isActiveAndEnabled)
+            {
+                GestionarMarchaFormacion();
+            }
             else if (agent != null && !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.05f)
             {
                 ResetToBaseSpeed();
+            }
+
+            separationTimer -= Time.deltaTime;
+            if (separationTimer <= 0f && !isInFormationMarch && agent != null && agent.isActiveAndEnabled && !agent.isStopped)
+            {
+                separationTimer = 0.35f;
+                AplicarSeparacionSuaveAliados();
             }
         }
 
@@ -203,6 +242,81 @@ public class UnitController : MonoBehaviour
     }
 
     protected virtual void OnUnitUpdate() { }
+
+    private void LimpiarBlacklistExpirada()
+    {
+        if (blacklistedTargets.Count == 0) return;
+
+        List<Transform> expired = null;
+        float now = Time.time;
+        foreach (var kvp in blacklistedTargets)
+        {
+            if (kvp.Key == null || kvp.Value <= now)
+            {
+                expired ??= new List<Transform>();
+                expired.Add(kvp.Key);
+            }
+        }
+
+        if (expired != null)
+        {
+            foreach (var key in expired) blacklistedTargets.Remove(key);
+        }
+    }
+
+    private void GestionarMarchaFormacion()
+    {
+        Vector3 posFlat = new Vector3(transform.position.x, 0f, transform.position.z);
+        Vector3 destFlat = new Vector3(formationDestination.x, 0f, formationDestination.z);
+
+        if (Vector3.Distance(posFlat, destFlat) <= formationArrivalTolerance)
+        {
+            isInFormationMarch = false;
+            ResetToBaseSpeed();
+            agent.isStopped = true;
+            agent.ResetPath();
+        }
+    }
+
+    private void AplicarSeparacionSuaveAliados()
+    {
+        if (agent == null || !agent.hasPath) return;
+
+        int mask = gameObject.layer != 0 ? (1 << gameObject.layer) : ~0;
+        int count = Physics.OverlapSphereNonAlloc(transform.position, allySeparationRadius, overlapBuffer, mask);
+        if (count <= 1) return;
+
+        Vector3 push = Vector3.zero;
+        int neighbors = 0;
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider col = overlapBuffer[i];
+            if (col == null) continue;
+
+            UnitController other = col.GetComponentInParent<UnitController>();
+            if (other == null || other == this) continue;
+
+            Vector3 delta = transform.position - other.transform.position;
+            delta.y = 0f;
+            float dist = delta.magnitude;
+            if (dist > 0.001f && dist < allySeparationRadius)
+            {
+                float weight = (allySeparationRadius - dist) / allySeparationRadius;
+                push += delta.normalized * weight;
+                neighbors++;
+            }
+        }
+
+        if (neighbors == 0) return;
+
+        push /= neighbors;
+        Vector3 desired = agent.destination + push * allySeparationStrength;
+        if (NavMesh.SamplePosition(desired, out NavMeshHit hit, 1.0f, NavMesh.AllAreas))
+        {
+            agent.SetDestination(hit.position);
+        }
+    }
 
     private void ActualizarAnimacionMovimiento()
     {
@@ -232,44 +346,74 @@ public class UnitController : MonoBehaviour
         }
     }
 
-    public virtual void MoveToDestination(Vector3 destination)
+    /// <summary>
+    /// Corta cualquier ataque o animación de combate y aplica el movimiento ordenado por el jugador.
+    /// </summary>
+    private void PrepararOrdenMovimientoJugador(Vector3 destination, bool attackMove)
     {
         CancelarAtaqueEnCurso();
 
-        isAttackMoving = false;
-        hasAttackMoveDestination = false;
         targetBuilding = null;
         forcedTargetBuilding = null;
+        lastTrackedTarget = null;
         hasSurroundOffset = false;
+        timeWithoutAttackingTarget = 0f;
+        moveOrderGraceTimer = moveOrderGracePeriod;
+
+        isAttackMoving = attackMove;
+        hasAttackMoveDestination = attackMove;
+        isInFormationMarch = true;
+        formationDestination = destination;
+
+        if (attackMove)
+        {
+            attackMoveStartPos = transform.position;
+            attackMoveDestination = destination;
+        }
 
         if (agent != null && agent.isActiveAndEnabled)
         {
-            AplicarVelocidadAgent();
-            agent.stoppingDistance = 0.1f;
+            agent.ResetPath();
             agent.isStopped = false;
+            agent.avoidancePriority = defaultAvoidancePriority;
+            AplicarVelocidadAgent();
+            agent.stoppingDistance = formationArrivalTolerance;
             agent.SetDestination(destination);
         }
     }
 
-    public virtual void AttackMoveToDestination(Vector3 destination)
+    public void UpdateFormationSlotDestination(Vector3 slotPos)
     {
-        CancelarAtaqueEnCurso();
+        // Si el pelotón está en marcha ordenada, actualizamos el slot sin re-enganchar combate
+        if (agent == null || !agent.isActiveAndEnabled) return;
 
-        isAttackMoving = true;
-        hasAttackMoveDestination = true;
-        attackMoveStartPos = transform.position;
-        attackMoveDestination = destination;
+        if (IsAttacking)
+        {
+            CancelarAtaqueEnCurso();
+        }
+
         targetBuilding = null;
         forcedTargetBuilding = null;
-        hasSurroundOffset = false;
-
-        if (agent != null && agent.isActiveAndEnabled)
+        isInFormationMarch = true;
+        formationDestination = slotPos;
+        if (isAttackMoving)
         {
-            AplicarVelocidadAgent();
-            agent.stoppingDistance = 0.1f;
-            agent.isStopped = false;
-            agent.SetDestination(destination);
+            attackMoveDestination = slotPos;
         }
+
+        agent.isStopped = false;
+        agent.stoppingDistance = formationArrivalTolerance;
+        agent.SetDestination(slotPos);
+    }
+
+    public virtual void MoveToDestination(Vector3 destination)
+    {
+        PrepararOrdenMovimientoJugador(destination, attackMove: false);
+    }
+
+    public virtual void AttackMoveToDestination(Vector3 destination)
+    {
+        PrepararOrdenMovimientoJugador(destination, attackMove: true);
     }
 
     public virtual void AttackTarget(Transform building)
@@ -283,16 +427,19 @@ public class UnitController : MonoBehaviour
 
         isAttackMoving = false;
         hasAttackMoveDestination = false;
+        isInFormationMarch = false;
+        moveOrderGraceTimer = 0f;
         forcedTargetBuilding = building;
         targetBuilding = building;
         hasSurroundOffset = false;
         surroundTimer = 0f;
+        timeWithoutAttackingTarget = 0f;
 
         if (!IsAttacking && agent != null && agent.isActiveAndEnabled)
         {
+            agent.isStopped = false;
             AplicarVelocidadAgent();
             agent.stoppingDistance = Mathf.Max(0.4f, unitData.attackRange * 0.85f);
-            agent.isStopped = false;
             agent.SetDestination(CalcularPuntoDeAproximacion(building));
         }
     }
@@ -301,7 +448,12 @@ public class UnitController : MonoBehaviour
     {
         if (unitData == null) return;
 
-        if (!isAttackMoving && targetBuilding == null && agent != null && agent.hasPath && !agent.isStopped)
+        if (moveOrderGraceTimer > 0f)
+        {
+            return;
+        }
+
+        if (isInFormationMarch && !isAttackMoving)
         {
             return;
         }
@@ -318,8 +470,10 @@ public class UnitController : MonoBehaviour
             if (targetBuilding != cercano)
             {
                 targetBuilding = cercano;
+                isInFormationMarch = false;
                 hasSurroundOffset = false;
                 surroundTimer = 0f;
+                timeWithoutAttackingTarget = 0f;
             }
         }
         else if (isAttackMoving)
@@ -328,12 +482,12 @@ public class UnitController : MonoBehaviour
             hasSurroundOffset = false;
             if (agent != null && agent.isActiveAndEnabled && hasAttackMoveDestination)
             {
-                agent.stoppingDistance = 0.1f;
+                agent.stoppingDistance = formationArrivalTolerance;
                 agent.isStopped = false;
                 agent.SetDestination(attackMoveDestination);
             }
         }
-        else
+        else if (!isInFormationMarch)
         {
             targetBuilding = null;
         }
@@ -367,6 +521,8 @@ public class UnitController : MonoBehaviour
 
             BuildingHealth bh = col.GetComponentInParent<BuildingHealth>();
             if (bh == null || !bh.gameObject.activeInHierarchy) continue;
+
+            if (blacklistedTargets.ContainsKey(bh.transform)) continue;
 
             Vector3 closest = col.ClosestPoint(transform.position);
             float distSqr = (closest - transform.position).sqrMagnitude;
@@ -409,9 +565,10 @@ public class UnitController : MonoBehaviour
         Vector3 posFlat = new Vector3(transform.position.x, 0f, transform.position.z);
         Vector3 destFlat = new Vector3(attackMoveDestination.x, 0f, attackMoveDestination.z);
 
-        if (Vector3.Distance(posFlat, destFlat) <= 0.6f)
+        if (Vector3.Distance(posFlat, destFlat) <= formationArrivalTolerance)
         {
             isAttackMoving = false;
+            isInFormationMarch = false;
             hasAttackMoveDestination = false;
             ResetToBaseSpeed();
             agent.isStopped = true;
@@ -419,9 +576,9 @@ public class UnitController : MonoBehaviour
             return;
         }
 
-        agent.stoppingDistance = 0.1f;
+        agent.stoppingDistance = formationArrivalTolerance;
         agent.isStopped = false;
-        if (!agent.hasPath || Vector3.Distance(agent.destination, attackMoveDestination) > 0.2f)
+        if (!agent.hasPath || Vector3.Distance(agent.destination, attackMoveDestination) > 0.25f)
         {
             agent.SetDestination(attackMoveDestination);
         }
@@ -431,6 +588,12 @@ public class UnitController : MonoBehaviour
     {
         if (unitData == null || targetBuilding == null) return;
 
+        if (targetBuilding != lastTrackedTarget)
+        {
+            lastTrackedTarget = targetBuilding;
+            timeWithoutAttackingTarget = 0f;
+        }
+
         Vector3 posUnidad = new Vector3(transform.position.x, 0f, transform.position.z);
         Vector3 closestPoint = ObtenerPuntoMasCercanoEdificio(targetBuilding);
         Vector3 posEdificio = new Vector3(closestPoint.x, 0f, closestPoint.z);
@@ -439,6 +602,9 @@ public class UnitController : MonoBehaviour
 
         if (distance <= unitData.attackRange)
         {
+            isInFormationMarch = false;
+            ResetToBaseSpeed();
+
             if (agent != null && agent.isActiveAndEnabled && !agent.isStopped)
             {
                 agent.isStopped = true;
@@ -448,13 +614,20 @@ public class UnitController : MonoBehaviour
 
             if (attackTimer <= 0f && !IsAttacking)
             {
+                timeWithoutAttackingTarget = 0f;
                 attackTimer = unitData.attackCooldown;
                 IniciarAtaqueConDelay();
+            }
+            else if (!IsAttacking)
+            {
+                timeWithoutAttackingTarget += Time.deltaTime;
             }
         }
         else
         {
+            timeWithoutAttackingTarget += Time.deltaTime;
             surroundTimer -= Time.deltaTime;
+
             bool estaAtascado = agent != null && agent.isActiveAndEnabled &&
                                 agent.velocity.sqrMagnitude < 0.04f && agent.remainingDistance > 0.25f;
 
@@ -470,6 +643,21 @@ public class UnitController : MonoBehaviour
                 agent.stoppingDistance = Mathf.Max(0.35f, unitData.attackRange * 0.75f);
                 agent.isStopped = false;
                 agent.SetDestination(CalcularPuntoDeAproximacion(targetBuilding));
+            }
+        }
+
+        if (timeWithoutAttackingTarget >= stuckAttackTimeout && forcedTargetBuilding == null)
+        {
+            blacklistedTargets[targetBuilding] = Time.time + targetBlacklistDuration;
+            targetBuilding = null;
+            lastTrackedTarget = null;
+            timeWithoutAttackingTarget = 0f;
+            hasSurroundOffset = false;
+
+            Transform alternativo = BuscarEdificioAdecuado(GetAutoEngageRadius() * 2.0f);
+            if (alternativo != null)
+            {
+                targetBuilding = alternativo;
             }
         }
     }
@@ -488,7 +676,6 @@ public class UnitController : MonoBehaviour
     {
         IsAttacking = true;
 
-        // Bloquear desplazamiento y subir prioridad para que aliados no la empujen
         if (agent != null && agent.isActiveAndEnabled)
         {
             agent.isStopped = true;
@@ -521,12 +708,17 @@ public class UnitController : MonoBehaviour
         FinalizarEstadoAtaque();
     }
 
-    protected void CancelarAtaqueEnCurso()
+    public void CancelarAtaqueEnCurso()
     {
         if (pendingAttackCoroutine != null)
         {
             StopCoroutine(pendingAttackCoroutine);
             pendingAttackCoroutine = null;
+        }
+
+        if (animator != null && !string.IsNullOrEmpty(attackTriggerParam))
+        {
+            animator.ResetTrigger(attackTriggerParam);
         }
 
         FinalizarEstadoAtaque();
@@ -588,9 +780,9 @@ public class UnitController : MonoBehaviour
 
     private Vector3 CalcularOffsetRodeoCompacto(Transform building)
     {
-        float seed = Mathf.Abs(GetInstanceID()) * 137.5f + Time.time * 30f;
-        float angleRad = (seed % 360f) * Mathf.Deg2Rad;
-        float radius = Mathf.Min(unitData.attackRange * 0.6f, 0.8f + surroundRadiusPadding);
+        float unitAngle = (Mathf.Abs(GetInstanceID()) % 12) * 30f + Time.time * 18f;
+        float angleRad = unitAngle * Mathf.Deg2Rad;
+        float radius = Mathf.Min(unitData.attackRange * 0.65f, 0.85f + surroundRadiusPadding + (siegeArcSpread * 0.2f));
 
         return new Vector3(Mathf.Cos(angleRad) * radius, 0f, Mathf.Sin(angleRad) * radius);
     }

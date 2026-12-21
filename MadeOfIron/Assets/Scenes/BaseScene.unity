@@ -228,6 +228,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SNOW_10_SnowbankSmall (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -775,6 +779,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_07_ClusterSmall (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 6d6c0377084b75948938b670df2024c6, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -836,6 +844,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: da0343dc639b3ee4eade02a8a724c098, type: 3}
       propertyPath: m_Name
       value: TREE_18_BrokenDead
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: da0343dc639b3ee4eade02a8a724c098, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -910,6 +922,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 671b769580ba93047b05cbafd69e8050, type: 3}
       propertyPath: m_Name
       value: roofmodule_solarpanels
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 671b769580ba93047b05cbafd69e8050, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1184,6 +1200,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_09_SnowyFormation (4)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1257,6 +1277,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
       propertyPath: m_Name
       value: TREE_13_BareLarge (6)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1407,6 +1431,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
       propertyPath: m_Name
       value: TREE_13_BareLarge (9)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1618,6 +1646,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
       propertyPath: m_Name
       value: TREE_13_BareLarge (13)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1854,6 +1886,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_18_BrokenDead (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: da0343dc639b3ee4eade02a8a724c098, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2049,6 +2085,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2122,6 +2162,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
       propertyPath: m_Name
       value: SNOW_13_SnowDrift (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2334,6 +2378,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: roofmodule_cargo_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 2682e6b8483499c49ba9e867168c6dfc, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2407,6 +2455,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
       propertyPath: m_Name
       value: SNOW_10_SnowbankSmall
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2615,6 +2667,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (8)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2688,6 +2744,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: c227750432511734ead6125d0784aedc, type: 3}
       propertyPath: m_Name
       value: SNOW_15_HillSmall
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: c227750432511734ead6125d0784aedc, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: c227750432511734ead6125d0784aedc, type: 3}
       propertyPath: m_IsActive
@@ -2767,6 +2827,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (11)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2840,6 +2904,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
       propertyPath: m_Name
       value: SNOW_10_SnowbankSmall (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2915,6 +2983,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_14_BareMedium
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: b91a51f87a2c60c458f8862b1b7f1736, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2988,6 +3060,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
       propertyPath: m_Name
       value: ROCK_09_SnowyFormation (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3063,6 +3139,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_08_ClusterLarge
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 2811e163957c2024aa006d617e76b4f8, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3137,6 +3217,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_08_ClusterLarge
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 2811e163957c2024aa006d617e76b4f8, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3207,9 +3291,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7330164020018119141, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
       propertyPath: m_Name
       value: windturbine_tall (6)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3363,6 +3455,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 2811e163957c2024aa006d617e76b4f8, type: 3}
       propertyPath: m_Name
       value: ROCK_08_ClusterLarge (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 2811e163957c2024aa006d617e76b4f8, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3709,6 +3805,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_18_BrokenDead (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: da0343dc639b3ee4eade02a8a724c098, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3782,6 +3882,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 6d6c0377084b75948938b670df2024c6, type: 3}
       propertyPath: m_Name
       value: ROCK_07_ClusterSmall
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 6d6c0377084b75948938b670df2024c6, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4240,9 +4344,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7330164020018119141, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
       propertyPath: m_Name
       value: windturbine_tall (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4266,7 +4378,7 @@ GameObject:
   - component: {fileID: 732008182}
   - component: {fileID: 732008181}
   - component: {fileID: 732008180}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Plane
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4430,6 +4542,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 460da837a6b33124b9aab26f2167d8ac, type: 3}
       propertyPath: m_Name
       value: SNOW_16_HillMedium
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 460da837a6b33124b9aab26f2167d8ac, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4608,6 +4724,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4681,6 +4801,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
       propertyPath: m_Name
       value: TREE_13_BareLarge (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4756,6 +4880,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_08_ClusterLarge (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 2811e163957c2024aa006d617e76b4f8, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4830,6 +4958,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SNOW_10_SnowbankSmall (7)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4903,6 +5035,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
       propertyPath: m_Name
       value: SNOW_10_SnowbankSmall (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5079,6 +5215,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
       propertyPath: m_Name
       value: SNOW_10_SnowbankSmall (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5290,6 +5430,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
       propertyPath: m_Name
       value: ROCK_09_SnowyFormation (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5531,6 +5675,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SNOW_13_SnowDrift (5)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5718,6 +5866,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (14)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5850,9 +6002,29 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -8643180834264830245, guid: 3ae71f69bc1c09a40a8e3ad29b6bb684, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -6132780015496525388, guid: 3ae71f69bc1c09a40a8e3ad29b6bb684, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -5538782409875720322, guid: 3ae71f69bc1c09a40a8e3ad29b6bb684, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3ae71f69bc1c09a40a8e3ad29b6bb684, type: 3}
       propertyPath: m_Name
       value: spacetruck
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 3ae71f69bc1c09a40a8e3ad29b6bb684, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542492692138045037, guid: 3ae71f69bc1c09a40a8e3ad29b6bb684, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6203,6 +6375,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: lights
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fc95503c86c85c949bc104d7b106bfd4, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6277,6 +6453,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_08_ClusterLarge (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 2811e163957c2024aa006d617e76b4f8, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6338,6 +6518,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
       propertyPath: m_Name
       value: ROCK_09_SnowyFormation
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6675,6 +6859,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_15_IcyCliffFormation
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e4cba8d244577324393a11754c9baa8e, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6882,6 +7070,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SNOW_13_SnowDrift (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7064,6 +7256,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 05806b31b9339b84a99e49e17f327e6c, type: 3}
       propertyPath: m_Name
       value: PROP_06_WoodFootbridgeSnowy
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 05806b31b9339b84a99e49e17f327e6c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7264,6 +7460,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Drone_Drill
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 6ae9433db5d6b8c428203a88daa39a47, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7338,6 +7538,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (12)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7408,9 +7612,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7330164020018119141, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
       propertyPath: m_Name
       value: windturbine_tall (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7934,6 +8146,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SatelliteDish
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 6a3cb8cb691bf6a48be49738ee663363, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8056,6 +8272,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 024d3d628fdc2054f9fe4e7cedbe17b3, type: 3}
       propertyPath: m_Name
       value: Drone_truck
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 024d3d628fdc2054f9fe4e7cedbe17b3, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8251,6 +8471,14 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 3354793840a6ec54d9ff6792b360ecc8, type: 3}
       propertyPath: m_Name
       value: windturbine_low
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 3354793840a6ec54d9ff6792b360ecc8, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7022301947392333229, guid: 3354793840a6ec54d9ff6792b360ecc8, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8667,6 +8895,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_09_SnowyFormation (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8740,6 +8972,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
       propertyPath: m_Name
       value: SNOW_13_SnowDrift (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8944,6 +9180,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9005,6 +9245,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e4cba8d244577324393a11754c9baa8e, type: 3}
       propertyPath: m_Name
       value: ROCK_15_IcyCliffFormation (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e4cba8d244577324393a11754c9baa8e, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9155,6 +9399,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SNOW_13_SnowDrift (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9228,6 +9476,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 03947ed697cc1f242b67d93363c216a4, type: 3}
       propertyPath: m_Name
       value: SNOW_11_SnowbankMedium
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 03947ed697cc1f242b67d93363c216a4, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9440,6 +9692,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (7)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9513,6 +9769,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4c61cf5e9359e3346878e36251473f5b, type: 3}
       propertyPath: m_Name
       value: TREE_17_DeadSnowy
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4c61cf5e9359e3346878e36251473f5b, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9588,6 +9848,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SatelliteDish (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 6a3cb8cb691bf6a48be49738ee663363, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9661,6 +9925,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 2811e163957c2024aa006d617e76b4f8, type: 3}
       propertyPath: m_Name
       value: ROCK_08_ClusterLarge (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 2811e163957c2024aa006d617e76b4f8, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9774,6 +10042,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: b91a51f87a2c60c458f8862b1b7f1736, type: 3}
       propertyPath: m_Name
       value: TREE_14_BareMedium (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: b91a51f87a2c60c458f8862b1b7f1736, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10150,6 +10422,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: HERO_02_FrozenWaterfall
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a547c742b3abf9541aa6e5e22d309edf, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10223,6 +10499,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: eae8958b89cf46a41ac3b75fadd73984, type: 3}
       propertyPath: m_Name
       value: ICE_01_PondSmall
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: eae8958b89cf46a41ac3b75fadd73984, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10572,6 +10852,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (10)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10642,9 +10926,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7330164020018119141, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
       propertyPath: m_Name
       value: windturbine_tall (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10719,6 +11011,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
       propertyPath: m_Name
       value: ROCK_09_SnowyFormation
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10915,6 +11211,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SNOW_10_SnowbankSmall (6)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10989,6 +11289,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge (15)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11062,6 +11366,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
       propertyPath: m_Name
       value: SNOW_10_SnowbankSmall (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 224ab090af079e448bd40e6ce6edb2e5, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11257,6 +11565,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
       propertyPath: m_Name
       value: TREE_13_BareLarge (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11586,6 +11898,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_09_SnowyFormation
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11797,6 +12113,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TREE_13_BareLarge
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a30546021a680844da209c2c5291f64d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11871,6 +12191,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SNOW_13_SnowDrift
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11932,6 +12256,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
       propertyPath: m_Name
       value: ROCK_09_SnowyFormation
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12003,9 +12331,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7330164020018119141, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
       propertyPath: m_Name
       value: windturbine_tall (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: cea337060c62ae44dad8fd2c8255261c, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12081,6 +12417,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ROCK_09_SnowyFormation (5)
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9b89aa13020463b40bedbb0152cfb58c, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12154,6 +12494,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: eae8958b89cf46a41ac3b75fadd73984, type: 3}
       propertyPath: m_Name
       value: ICE_01_PondSmall
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: eae8958b89cf46a41ac3b75fadd73984, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12558,6 +12902,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
       propertyPath: m_Name
       value: SNOW_13_SnowDrift (6)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fae4ac7959c4f044196921f3d8b4bbf2, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13039,6 +13387,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 6d6c0377084b75948938b670df2024c6, type: 3}
       propertyPath: m_Name
       value: ROCK_07_ClusterSmall
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 6d6c0377084b75948938b670df2024c6, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitDataSO
   unitId: 4
   unitName: Artillero
-  maxHealth: 50
-  moveSpeed: 3.5
-  attackDamage: 100
-  attackRange: 15
-  attackCooldown: 1.2
+  maxHealth: 90
+  moveSpeed: 2.8
+  attackDamage: 90
+  attackRange: 11
+  attackCooldown: 2.4
   projectilePrefab: {fileID: 2410089603126640997, guid: 96ce75e52fea7da4b9aa9af1f2b433ef, type: 3}

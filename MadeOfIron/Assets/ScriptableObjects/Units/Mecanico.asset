@@ -15,8 +15,8 @@ MonoBehaviour:
   unitId: 6
   unitName: Mecanico
   maxHealth: 100
-  moveSpeed: 3.5
-  attackDamage: 20
-  attackRange: 1.5
-  attackCooldown: 1.2
-  projectilePrefab: {fileID: 0}
+  moveSpeed: 3.8
+  attackDamage: 5
+  attackRange: 5.5
+  attackCooldown: 1
+  projectilePrefab: {fileID: 2410089603126640997, guid: 96ce75e52fea7da4b9aa9af1f2b433ef, type: 3}

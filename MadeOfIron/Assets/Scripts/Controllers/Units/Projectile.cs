@@ -14,6 +14,9 @@ public class Projectile : MonoBehaviour
     public float defaultArcHeight = 2.5f;
 
     private Transform target;
+    private Vector3 lastTargetPos;
+    private bool hasLastTargetPos;
+
     private float damage;
     private GameObject sourcePrefab;
     private bool isReleased;
@@ -44,6 +47,16 @@ public class Projectile : MonoBehaviour
         damage = attackDamage;
         isReleased = false;
 
+        if (target != null)
+        {
+            lastTargetPos = target.position + Vector3.up * 1f;
+            hasLastTargetPos = true;
+        }
+        else
+        {
+            hasLastTargetPos = false;
+        }
+
         trajectoryMode = ProjectileTrajectoryMode.Direct;
         speedMultiplier = 1f;
         arcHeight = defaultArcHeight;
@@ -51,6 +64,7 @@ public class Projectile : MonoBehaviour
         travelProgress = 0f;
         splashRadius = 0f;
         splashDamage = 0f;
+        splashLayerMask = ~0;
     }
 
     public void ConfigureTrajectory(ProjectileTrajectoryMode mode, float multSpeed, float customArcHeight)
@@ -72,6 +86,7 @@ public class Projectile : MonoBehaviour
     public void ResetState()
     {
         target = null;
+        hasLastTargetPos = false;
         damage = 0f;
         isReleased = true;
         trajectoryMode = ProjectileTrajectoryMode.Direct;
@@ -80,57 +95,80 @@ public class Projectile : MonoBehaviour
         travelProgress = 0f;
         splashRadius = 0f;
         splashDamage = 0f;
+        splashLayerMask = ~0;
     }
 
     private void Update()
     {
         if (isReleased) return;
 
-        if (target == null || !target.gameObject.activeInHierarchy)
+        bool targetAlive = target != null && target.gameObject.activeInHierarchy;
+        Vector3 aimPoint;
+
+        if (targetAlive)
+        {
+            aimPoint = target.position + Vector3.up * 1f;
+            lastTargetPos = aimPoint;
+            hasLastTargetPos = true;
+        }
+        else if (hasLastTargetPos)
+        {
+            aimPoint = lastTargetPos;
+        }
+        else
         {
             Release();
             return;
         }
 
-        Vector3 targetCenter = target.position + Vector3.up * 1f;
         float effectiveSpeed = speed * speedMultiplier;
 
         if (trajectoryMode == ProjectileTrajectoryMode.Direct)
         {
-            transform.position = Vector3.MoveTowards(transform.position, targetCenter, effectiveSpeed * Time.deltaTime);
-            transform.LookAt(targetCenter);
-
-            if (Vector3.Distance(transform.position, targetCenter) < 0.25f)
+            Vector3 nextPos = Vector3.MoveTowards(transform.position, aimPoint, effectiveSpeed * Time.deltaTime);
+            Vector3 dir = nextPos - transform.position;
+            if (dir.sqrMagnitude > 0.0001f)
             {
-                Impactar(targetCenter);
+                transform.rotation = Quaternion.LookRotation(dir.normalized);
+            }
+            transform.position = nextPos;
+
+            if (Vector3.Distance(transform.position, aimPoint) < 0.25f)
+            {
+                Impactar(aimPoint, targetAlive);
             }
         }
         else
         {
-            float dist = Mathf.Max(0.5f, Vector3.Distance(startPos, targetCenter));
+            float dist = Mathf.Max(0.5f, Vector3.Distance(startPos, aimPoint));
             travelProgress += (effectiveSpeed / dist) * Time.deltaTime;
             float t = Mathf.Clamp01(travelProgress);
 
-            Vector3 pos = Vector3.Lerp(startPos, targetCenter, t);
+            Vector3 pos = Vector3.Lerp(startPos, aimPoint, t);
             float currentArc = trajectoryMode == ProjectileTrajectoryMode.ParabolicArc
                 ? arcHeight
                 : arcHeight * 0.35f;
 
             pos.y += Mathf.Sin(t * Mathf.PI) * currentArc;
-            transform.LookAt(pos);
+
+            Vector3 delta = pos - transform.position;
+            if (delta.sqrMagnitude > 0.0001f)
+            {
+                transform.rotation = Quaternion.LookRotation(delta.normalized);
+            }
             transform.position = pos;
 
             if (t >= 1f)
             {
-                Impactar(targetCenter);
+                Impactar(aimPoint, targetAlive);
             }
         }
     }
 
-    private void Impactar(Vector3 impactPoint)
+    private void Impactar(Vector3 impactPoint, bool targetAlive)
     {
         BuildingHealth primaryHealth = null;
-        if (target != null)
+        if (targetAlive && target != null)
         {
             primaryHealth = target.GetComponentInParent<BuildingHealth>();
             if (primaryHealth != null)
@@ -151,7 +189,7 @@ public class Projectile : MonoBehaviour
                 if (col == null) continue;
 
                 BuildingHealth bh = col.GetComponentInParent<BuildingHealth>();
-                if (bh == null || hitCache.Contains(bh)) continue;
+                if (bh == null || !bh.gameObject.activeInHierarchy || hitCache.Contains(bh)) continue;
 
                 hitCache.Add(bh);
                 bh.TakeDamage(splashDamage);

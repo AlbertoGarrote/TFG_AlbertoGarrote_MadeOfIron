@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitDataSO
   unitId: 1
   unitName: "Tirador De \xD3xido"
-  maxHealth: 50
-  moveSpeed: 3.5
+  maxHealth: 65
+  moveSpeed: 4
   attackDamage: 50
-  attackRange: 5
-  attackCooldown: 1.2
+  attackRange: 7
+  attackCooldown: 1.1
   projectilePrefab: {fileID: 2410089603126640997, guid: 96ce75e52fea7da4b9aa9af1f2b433ef, type: 3}

@@ -48,6 +48,11 @@ public class AttackSceneManager : MonoBehaviour
     private int unidadesVivas = 0;
     private bool unidadesYaSpawneadas = false;
 
+    [Header("Formación de Spawn por Pelotón")]
+    [SerializeField] private float formationUnitSpacing = 1.55f;
+    [SerializeField] private float platoonAnchorSpacing = 6.5f;
+    [SerializeField] private bool aplicarVelocidadMediaPelotonAlSpawn = false;
+
     private GridPlacementManager GetPlacementManager()
     {
         return ServiceLocator.Get<GridPlacementManager>();
@@ -321,8 +326,7 @@ public class AttackSceneManager : MonoBehaviour
 
         var pManager = GetPlacementManager();
         Vector3 spawnCenter = Vector3.zero;
-        float spawnAreaSizeX = 3f;
-        float spawnAreaSizeZ = 3f;
+        float spawnAreaSizeX = 12f;
 
         if (pManager != null && pManager.restrictSpawnArea)
         {
@@ -331,10 +335,13 @@ public class AttackSceneManager : MonoBehaviour
             float maxX = (pManager.spawnBlockStartX + pManager.spawnBlockWidth) * pManager.cellSize;
             float maxZ = (pManager.spawnBlockStartZ + pManager.spawnBlockLength) * pManager.cellSize;
 
-            spawnCenter = new Vector3((minX + maxX) / 2f, 0f, (minZ + maxZ) / 2f);
-            spawnAreaSizeX = (maxX - minX) * 0.4f;
-            spawnAreaSizeZ = (maxZ - minZ) * 0.4f;
+            spawnCenter = new Vector3((minX + maxX) * 0.5f, 0f, (minZ + maxZ) * 0.5f);
+            spawnAreaSizeX = Mathf.Max(4f, maxX - minX);
         }
+
+        Vector3 formationForward = CalcularDireccionAvanceHaciaBase(spawnCenter);
+        Vector3 formationRight = Vector3.Cross(Vector3.up, formationForward).normalized;
+        Quaternion formationRot = Quaternion.LookRotation(formationForward, Vector3.up);
 
         if (tienePelotones)
         {
@@ -345,57 +352,126 @@ public class AttackSceneManager : MonoBehaviour
                 PelotonDespliegueData peloton = gameManager.pelotonesParaAtaque[pIdx];
                 if (peloton == null || peloton.tropas == null) continue;
 
-                Vector3 platoonAnchor = spawnCenter + new Vector3((pIdx - totalPelotones / 2f) * 3f, 0f, 0f);
-
+                // 1. Recolectar prefabs del pelotón ordenados por rol de vanguardia
+                List<GameObject> prefabsOrdenados = new List<GameObject>();
                 foreach (KeyValuePair<string, int> pair in peloton.tropas)
                 {
-                    string idTropa = pair.Key;
-                    int cantidad = pair.Value;
-
-                    if (!prefabMap.TryGetValue(idTropa, out GameObject prefabTropa) || prefabTropa == null) continue;
-
+                    if (!prefabMap.TryGetValue(pair.Key, out GameObject prefabTropa) || prefabTropa == null) continue;
+                    int cantidad = Mathf.Max(0, pair.Value);
                     for (int i = 0; i < cantidad; i++)
                     {
-                        Vector3 randomOffset = new Vector3(
-                            Random.Range(-spawnAreaSizeX * 0.35f, spawnAreaSizeX * 0.35f),
-                            0f,
-                            Random.Range(-spawnAreaSizeZ * 0.35f, spawnAreaSizeZ * 0.35f)
-                        );
+                        prefabsOrdenados.Add(prefabTropa);
+                    }
+                }
 
-                        Vector3 candidatePos = platoonAnchor + randomOffset;
-                        GameObject spawned = NavMesh.SamplePosition(candidatePos, out NavMeshHit hit, 10.0f, NavMesh.AllAreas)
-                            ? Instantiate(prefabTropa, hit.position, Quaternion.identity)
-                            : Instantiate(prefabTropa, candidatePos, Quaternion.identity);
+                if (prefabsOrdenados.Count == 0) continue;
 
-                        RegistrarUnidadSpawneada(spawned, peloton.platoonId);
+                prefabsOrdenados.Sort((a, b) =>
+                    PlatoonFormationHelper.GetPrefabFrontlinePriority(a)
+                        .CompareTo(PlatoonFormationHelper.GetPrefabFrontlinePriority(b)));
+
+                // 2. Calcular el ancla del pelotón dentro del área de spawn
+                float centeredPlatoonIdx = pIdx - (totalPelotones - 1) * 0.5f;
+                float maxSpread = Mathf.Max(0f, spawnAreaSizeX * 0.5f - formationUnitSpacing * 2f);
+                float anchorOffset = totalPelotones > 1
+                    ? Mathf.Clamp(centeredPlatoonIdx * platoonAnchorSpacing, -maxSpread, maxSpread)
+                    : 0f;
+
+                Vector3 platoonAnchor = spawnCenter + formationRight * anchorOffset;
+                Vector3 anchorOnNavMesh = NavMesh.SamplePosition(platoonAnchor, out NavMeshHit anchorHit, 4f, NavMesh.AllAreas)
+                    ? anchorHit.position
+                    : platoonAnchor;
+
+                // 3. Instanciar unidades del pelotón y asignar su platoonId
+                List<UnitController> unitsInPlatoon = new List<UnitController>(prefabsOrdenados.Count);
+                foreach (GameObject prefab in prefabsOrdenados)
+                {
+                    GameObject spawned = Instantiate(prefab, anchorOnNavMesh, formationRot);
+                    RegistrarUnidadSpawneada(spawned, peloton.platoonId);
+
+                    UnitController uc = spawned.GetComponent<UnitController>();
+                    if (uc != null) unitsInPlatoon.Add(uc);
+                }
+
+                if (unitsInPlatoon.Count == 0) continue;
+
+                // 4. Calcular formación Imperium real y warpear cada unidad a su slot
+                List<Vector3> slots = PlatoonFormationHelper.ComputeImperiumFormation(
+                    unitsInPlatoon,
+                    anchorOnNavMesh,
+                    formationForward,
+                    formationUnitSpacing
+                );
+
+                for (int i = 0; i < unitsInPlatoon.Count; i++)
+                {
+                    UnitController uc = unitsInPlatoon[i];
+                    Vector3 desiredSlot = slots[i];
+                    Vector3 finalSlot = NavMesh.SamplePosition(desiredSlot, out NavMeshHit hit, 2.0f, NavMesh.AllAreas)
+                        ? hit.position
+                        : desiredSlot;
+
+                    NavMeshAgent agent = uc.GetComponent<NavMeshAgent>();
+                    if (agent != null && agent.isOnNavMesh)
+                    {
+                        agent.Warp(finalSlot);
+                        agent.isStopped = true;
+                        agent.ResetPath();
+                    }
+                    else
+                    {
+                        uc.transform.position = finalSlot;
+                    }
+                }
+
+                if (aplicarVelocidadMediaPelotonAlSpawn)
+                {
+                    float avgSpeed = PlatoonFormationHelper.CalculateAverageSpeed(unitsInPlatoon);
+                    foreach (var uc in unitsInPlatoon)
+                    {
+                        uc.SetPlatoonMarchSpeed(avgSpeed);
                     }
                 }
             }
         }
-        else
+        else if (tieneTropasDiccionario)
         {
+            List<GameObject> prefabsOrdenados = new List<GameObject>();
             foreach (KeyValuePair<string, int> pair in gameManager.tropasSeleccionadasParaAtaque)
             {
-                string idTropa = pair.Key;
-                int cantidad = pair.Value;
-
-                if (!prefabMap.TryGetValue(idTropa, out GameObject prefabTropa) || prefabTropa == null) continue;
-
+                if (!prefabMap.TryGetValue(pair.Key, out GameObject prefabTropa) || prefabTropa == null) continue;
+                int cantidad = Mathf.Max(0, pair.Value);
                 for (int i = 0; i < cantidad; i++)
                 {
-                    Vector3 randomOffset = new Vector3(
-                        Random.Range(-spawnAreaSizeX, spawnAreaSizeX),
-                        0f,
-                        Random.Range(-spawnAreaSizeZ, spawnAreaSizeZ)
-                    );
-
-                    Vector3 candidatePos = spawnCenter + randomOffset;
-                    GameObject spawned = NavMesh.SamplePosition(candidatePos, out NavMeshHit hit, 10.0f, NavMesh.AllAreas)
-                        ? Instantiate(prefabTropa, hit.position, Quaternion.identity)
-                        : Instantiate(prefabTropa, candidatePos, Quaternion.identity);
-
-                    RegistrarUnidadSpawneada(spawned, 1);
+                    prefabsOrdenados.Add(prefabTropa);
                 }
+            }
+
+            List<UnitController> units = new List<UnitController>(prefabsOrdenados.Count);
+            foreach (GameObject prefab in prefabsOrdenados)
+            {
+                GameObject spawned = Instantiate(prefab, spawnCenter, formationRot);
+                RegistrarUnidadSpawneada(spawned, 1);
+                UnitController uc = spawned.GetComponent<UnitController>();
+                if (uc != null) units.Add(uc);
+            }
+
+            List<Vector3> slots = PlatoonFormationHelper.ComputeImperiumFormation(
+                units,
+                spawnCenter,
+                formationForward,
+                formationUnitSpacing
+            );
+
+            for (int i = 0; i < units.Count; i++)
+            {
+                Vector3 finalSlot = NavMesh.SamplePosition(slots[i], out NavMeshHit hit, 2.0f, NavMesh.AllAreas)
+                    ? hit.position
+                    : slots[i];
+
+                NavMeshAgent agent = units[i].GetComponent<NavMeshAgent>();
+                if (agent != null && agent.isOnNavMesh) agent.Warp(finalSlot);
+                else units[i].transform.position = finalSlot;
             }
         }
 
@@ -408,6 +484,27 @@ public class AttackSceneManager : MonoBehaviour
         {
             DerrotaPorSinTropas();
         }
+    }
+
+    private Vector3 CalcularDireccionAvanceHaciaBase(Vector3 spawnCenter)
+    {
+        BuildingHealth[] edificios = FindObjectsByType<BuildingHealth>(FindObjectsSortMode.None);
+        if (edificios == null || edificios.Length == 0) return Vector3.forward;
+
+        Vector3 sum = Vector3.zero;
+        int count = 0;
+        foreach (var b in edificios)
+        {
+            if (b == null || !b.gameObject.activeInHierarchy) continue;
+            sum += b.transform.position;
+            count++;
+        }
+
+        if (count == 0) return Vector3.forward;
+
+        Vector3 baseCenter = sum / count;
+        Vector3 dir = new Vector3(baseCenter.x - spawnCenter.x, 0f, baseCenter.z - spawnCenter.z);
+        return dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward;
     }
 
     private void RegistrarUnidadSpawneada(GameObject spawned, int platoonId)

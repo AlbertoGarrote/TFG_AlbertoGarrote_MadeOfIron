@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitDataSO
   unitId: 2
   unitName: Demoledor
-  maxHealth: 50
-  moveSpeed: 3.5
-  attackDamage: 50
-  attackRange: 7
-  attackCooldown: 1.2
+  maxHealth: 100
+  moveSpeed: 4.2
+  attackDamage: 65
+  attackRange: 3.5
+  attackCooldown: 1.5
   projectilePrefab: {fileID: 2410089603126640997, guid: 96ce75e52fea7da4b9aa9af1f2b433ef, type: 3}

@@ -13,8 +13,14 @@ public class ArtilleroUnit : UnitController
     {
         if (targetBuilding == null || unitData == null) return;
 
-        AplicarDanoAEdificio(targetBuilding, unitData.attackDamage);
+        bool tieneProyectilConPool = unitData.projectilePrefab != null && ServiceLocator.Get<ProjectilePool>() != null;
 
+        // Si usa proyectil del pool, ConfigurarProyectil ya le pasa el splash:
+        // el daño directo y el daño en área se aplicarán al impactar, no al disparar.
+        AplicarDanoAEdificio(targetBuilding, unitData.attackDamage);
+        if (tieneProyectilConPool) return;
+
+        // Respaldo solo para ataques instantáneos sin proyectil
         int mask = buildingLayer.value != 0 ? buildingLayer.value : ~0;
         int count = Physics.OverlapSphereNonAlloc(targetBuilding.position, radioSplash, splashBuffer, mask);
 

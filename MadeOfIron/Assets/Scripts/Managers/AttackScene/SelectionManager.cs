@@ -15,6 +15,10 @@ public class SelectionManager : MonoBehaviour
     public Color boxFillColor = new Color(0.8f, 0.8f, 0.95f, 0.25f);
     public Color boxBorderColor = new Color(0.8f, 0.8f, 0.95f, 0.8f);
 
+    [Header("Formación de Marcha por Pelotón")]
+    public float platoonSpacing = 5.5f;
+    public float formationUnitSpacing = 1.55f;
+
     private bool isMouseDown = false;
     private bool isDragging = false;
 
@@ -26,6 +30,8 @@ public class SelectionManager : MonoBehaviour
 
     public List<UnitController> allUnits = new List<UnitController>();
     public List<UnitController> selectedUnits = new List<UnitController>();
+
+    private readonly Dictionary<int, PlatoonMarchController> marchControllers = new Dictionary<int, PlatoonMarchController>();
 
     private void Awake()
     {
@@ -208,45 +214,63 @@ public class SelectionManager : MonoBehaviour
             }
         }
 
-        // PRIORIDAD 2: Clic derecho sobre el suelo (Normal o Attack-Move con 'A')
+        // PRIORIDAD 2: Clic derecho sobre el suelo (Marcha rígida estilo Imperium por pelotón)
         if (Physics.Raycast(ray, out RaycastHit groundHit, 500f, groundLayer))
         {
             bool useAttackMove = attackMoveArmed;
             attackMoveArmed = false;
 
-            List<UnitController> ordered = new List<UnitController>(selectedUnits);
-            ordered.Sort((a, b) => PlatoonFormationHelper.GetFrontlinePriority(a)
-                .CompareTo(PlatoonFormationHelper.GetFrontlinePriority(b)));
+            var byPlatoon = new Dictionary<int, List<UnitController>>();
+            Vector3 globalCenter = Vector3.zero;
+            int total = 0;
 
-            float avgSpeed = PlatoonFormationHelper.CalculateAverageSpeed(ordered);
-            Vector3 refOrigin = ordered.Count > 0 ? ordered[0].transform.position : groundHit.point;
-            List<Vector3> slots = PlatoonFormationHelper.ComputeRectangleFormation(ordered, refOrigin, groundHit.point);
-
-            for (int i = 0; i < ordered.Count; i++)
+            foreach (var u in selectedUnits)
             {
-                ordered[i].SetPlatoonMarchSpeed(avgSpeed);
-                if (useAttackMove)
+                if (u == null) continue;
+                if (!byPlatoon.TryGetValue(u.PlatoonId, out var list))
                 {
-                    ordered[i].AttackMoveToDestination(slots[i]);
+                    list = new List<UnitController>();
+                    byPlatoon[u.PlatoonId] = list;
                 }
-                else
-                {
-                    ordered[i].MoveToDestination(slots[i]);
-                }
+                list.Add(u);
+                globalCenter += u.transform.position;
+                total++;
+            }
+
+            if (total == 0) return;
+            globalCenter /= total;
+
+            Vector3 forward = new Vector3(groundHit.point.x - globalCenter.x, 0f, groundHit.point.z - globalCenter.z);
+            if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
+            forward.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+
+            List<int> platoonIds = new List<int>(byPlatoon.Keys);
+            platoonIds.Sort();
+
+            for (int pIdx = 0; pIdx < platoonIds.Count; pIdx++)
+            {
+                int platoonId = platoonIds[pIdx];
+                List<UnitController> group = byPlatoon[platoonId];
+                float centeredIdx = pIdx - (platoonIds.Count - 1) * 0.5f;
+                Vector3 platoonAnchor = groundHit.point + right * (centeredIdx * platoonSpacing);
+
+                var marchCtrl = GetOrCreateMarchController(platoonId);
+                marchCtrl.IssueFormationOrder(group, platoonAnchor, forward, formationUnitSpacing, useAttackMove);
             }
         }
     }
 
-    private Vector3 GetFormationOffset(int index, int totalCount)
+    private PlatoonMarchController GetOrCreateMarchController(int platoonId)
     {
-        if (totalCount <= 1) return Vector3.zero;
+        if (marchControllers.TryGetValue(platoonId, out var ctrl) && ctrl != null)
+            return ctrl;
 
-        float spacing = 1.2f;
-        int rows = Mathf.CeilToInt(Mathf.Sqrt(totalCount));
-        int row = index / rows;
-        int col = index % rows;
-
-        return new Vector3((col - rows / 2f) * spacing, 0f, (row - rows / 2f) * spacing);
+        var go = new GameObject($"PlatoonMarch_{platoonId}");
+        go.transform.SetParent(transform);
+        ctrl = go.AddComponent<PlatoonMarchController>();
+        marchControllers[platoonId] = ctrl;
+        return ctrl;
     }
 
     private void SelectUnit(UnitController unit)

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitDataSO
   unitId: 0
   unitName: Chatarrero
-  maxHealth: 100
-  moveSpeed: 3.5
+  maxHealth: 75
+  moveSpeed: 5.2
   attackDamage: 20
   attackRange: 1.5
-  attackCooldown: 1.2
+  attackCooldown: 0.9
   projectilePrefab: {fileID: 0}
