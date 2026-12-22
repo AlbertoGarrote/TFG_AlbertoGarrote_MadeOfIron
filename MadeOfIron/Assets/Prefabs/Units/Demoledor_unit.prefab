@@ -116,6 +116,13 @@ MonoBehaviour:
   maxAttackMoveLateralOffset: 2.5
   surroundRepositionInterval: 1.1
   surroundRadiusPadding: 0.6
+  formationArrivalTolerance: 0.85
+  stuckAttackTimeout: 2.2
+  targetBlacklistDuration: 4.5
+  siegeArcSpread: 1.6
+  allySeparationRadius: 0.9
+  allySeparationStrength: 0.8
+  moveOrderGracePeriod: 0.6
   trajectoryMode: 1
   projectileSpeedMultiplier: 1
   arcHeight: 2.5
@@ -136,6 +143,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealthBar
   barSize: {x: 0.65, y: 0.08}
   heightOffset: 1.65
+  fixedRotationEuler: {x: 30, y: 0, z: 0}
   hideWhenFull: 1
   backgroundColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.8}
   highHealthColor: {r: 0.2, g: 0.85, b: 0.35, a: 1}
@@ -224,7 +232,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -176336281, guid: 2117efa970a4ec940949fa1f0887bcf1, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.8627451, g: 0.90588236, b: 0.9490196, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -313,7 +321,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: df26406906b47ad4ba501df712c89508, type: 2}
+  - {fileID: 2100000, guid: 89c70e8b25d58f84994dff51b6594798, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

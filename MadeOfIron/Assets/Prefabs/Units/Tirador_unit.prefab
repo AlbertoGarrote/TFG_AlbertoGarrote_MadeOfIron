@@ -29,7 +29,7 @@ Transform:
   m_GameObject: {fileID: 1125555183427129416}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0.128}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -116,6 +116,13 @@ MonoBehaviour:
   maxAttackMoveLateralOffset: 2.5
   surroundRepositionInterval: 1.1
   surroundRadiusPadding: 0.6
+  formationArrivalTolerance: 0.85
+  stuckAttackTimeout: 2.2
+  targetBlacklistDuration: 4.5
+  siegeArcSpread: 1.6
+  allySeparationRadius: 0.9
+  allySeparationStrength: 0.8
+  moveOrderGracePeriod: 0.6
   trajectoryMode: 0
   projectileSpeedMultiplier: 1
   arcHeight: 2.5
@@ -134,6 +141,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealthBar
   barSize: {x: 0.65, y: 0.08}
   heightOffset: 1.65
+  fixedRotationEuler: {x: 30, y: 0, z: 0}
   hideWhenFull: 1
   backgroundColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.8}
   highHealthColor: {r: 0.2, g: 0.85, b: 0.35, a: 1}
@@ -166,7 +174,7 @@ Transform:
   m_GameObject: {fileID: 4873547388354133712}
   serializedVersion: 2
   m_LocalRotation: {x: 0.2588191, y: 0, z: 0, w: 0.9659258}
-  m_LocalPosition: {x: 0, y: 0.456, z: 0.076}
+  m_LocalPosition: {x: 0.13, y: 0.658, z: 0.159}
   m_LocalScale: {x: 4, y: 4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -222,7 +230,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1738845348, guid: ed0a0323abb9a0d4badd2bc315f8d4a7, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.8627451, g: 0.90588236, b: 0.9490196, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -279,7 +287,7 @@ Transform:
   m_GameObject: {fileID: 5157017167761668002}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.204, y: 0.15, z: -0.065}
+  m_LocalPosition: {x: -0.074, y: 0.174, z: -0.142}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -311,7 +319,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: df26406906b47ad4ba501df712c89508, type: 2}
+  - {fileID: 2100000, guid: 89c70e8b25d58f84994dff51b6594798, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
