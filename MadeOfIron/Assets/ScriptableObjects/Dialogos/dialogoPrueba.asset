@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: dialogoPrueba
   m_EditorClassIdentifier: Assembly-CSharp::DialogoSO
   lineas:
-  - nombrePersonaje: Soldier
+  - nombrePersonaje: Artillero
     texto: Hola! Bienvenido a nuestro mundo!
-    retrato: {fileID: -1443005623, guid: 73a0de32ed140b84c9c51cdb3f4a950f, type: 3}
+    retrato: {fileID: 21300000, guid: 2fa2ec1c7bcab8b4799e864d0947790e, type: 3}
     sonidoVoz: {fileID: 8300000, guid: ff69f5e93d113c34d9466be6938d8a1e, type: 3}
