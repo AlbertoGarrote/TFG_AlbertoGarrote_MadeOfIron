@@ -21,15 +21,15 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: -1887283759, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
+      value: {fileID: 131505927, guid: c5262da27b194b1459864e4b346905b5, type: 3}
     - time: 0.16666667
-      value: {fileID: -1489734770, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
+      value: {fileID: 1221880348, guid: c5262da27b194b1459864e4b346905b5, type: 3}
     - time: 0.33333334
-      value: {fileID: -1108559277, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
+      value: {fileID: 1749916850, guid: c5262da27b194b1459864e4b346905b5, type: 3}
     - time: 0.5
-      value: {fileID: -182421491, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
+      value: {fileID: -1212418588, guid: c5262da27b194b1459864e4b346905b5, type: 3}
     - time: 0.6666667
-      value: {fileID: -598588727, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
+      value: {fileID: 1984481498, guid: c5262da27b194b1459864e4b346905b5, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -52,11 +52,11 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: -1887283759, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
-    - {fileID: -1489734770, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
-    - {fileID: -1108559277, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
-    - {fileID: -182421491, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
-    - {fileID: -598588727, guid: f97d52cd19d0f164aa67095dfe346d49, type: 3}
+    - {fileID: 131505927, guid: c5262da27b194b1459864e4b346905b5, type: 3}
+    - {fileID: 1221880348, guid: c5262da27b194b1459864e4b346905b5, type: 3}
+    - {fileID: 1749916850, guid: c5262da27b194b1459864e4b346905b5, type: 3}
+    - {fileID: -1212418588, guid: c5262da27b194b1459864e4b346905b5, type: 3}
+    - {fileID: 1984481498, guid: c5262da27b194b1459864e4b346905b5, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

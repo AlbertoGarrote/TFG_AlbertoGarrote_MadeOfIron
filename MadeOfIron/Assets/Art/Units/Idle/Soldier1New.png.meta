@@ -112,8 +112,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9fd081589e512324d97c143ce959fbbc
-      internalID: 1508252115
+      spriteID: f8e9e8a0fbf6e5d43b85b356c6d03469
+      internalID: -1488440801
       vertices: []
       indices: 
       edges: []
@@ -134,8 +134,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 127f3a272888b2e478802d68dedcaece
-      internalID: -1895780487
+      spriteID: 6fb592846fe7909479819885914685e8
+      internalID: 1504931050
       vertices: []
       indices: 
       edges: []
@@ -156,8 +156,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8a3a37a3a9b147b43854c784974433c7
-      internalID: -1975190356
+      spriteID: 474584339cff54146b605809818e1589
+      internalID: -1292231701
       vertices: []
       indices: 
       edges: []
@@ -178,8 +178,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fefbee6b450fd6d458990930338615cf
-      internalID: -38078203
+      spriteID: 89ceb40ae3d9f6b4a86ebdd12ecc59a6
+      internalID: -1721210730
       vertices: []
       indices: 
       edges: []
@@ -200,8 +200,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8f1ce4406febadd4f8ef46c9fcb8ebef
-      internalID: -1328541174
+      spriteID: 819f7404c571d3f42a5c2fc1e902cf3c
+      internalID: 428431264
       vertices: []
       indices: 
       edges: []
@@ -210,7 +210,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: e2485799edf8d8c43992aac378c0b806
+    spriteID: 598dc80ce6f203a4994a44e119cb7fa4
     internalID: 0
     vertices: []
     indices: 
@@ -222,11 +222,11 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":32.0,"y":32.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Soldier1New_0: 1508252115
-      Soldier1New_1: -1895780487
-      Soldier1New_2: -1975190356
-      Soldier1New_3: -38078203
-      Soldier1New_4: -1328541174
+      Soldier1New_0: -1488440801
+      Soldier1New_1: 1504931050
+      Soldier1New_2: -1292231701
+      Soldier1New_3: -1721210730
+      Soldier1New_4: 428431264
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
