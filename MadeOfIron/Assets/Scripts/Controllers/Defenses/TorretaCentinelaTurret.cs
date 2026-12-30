@@ -15,14 +15,36 @@ public class TorretaCentinelaTurret : DefenseTurret
 
     protected override void ExecuteTurretBehavior()
     {
+        UnitController bestTarget = FindBestTarget();
+        if (bestTarget == null)
+        {
+            OnNoUnitsInRange();
+            return;
+        }
+
+        AimRigAt(bestTarget.transform.position);
+
         if (fireCooldownTimer > 0f) return;
 
+        if (!TrySpawnProjectile(bestTarget, attackDamage, ProjectileTrajectoryMode.Direct, projectileSpeedMultiplier, 0f))
+        {
+            DamageUnit(bestTarget, attackDamage);
+        }
+
+        PlayFireVisuals();
+        fireCooldownTimer = 1f / Mathf.Max(0.1f, fireRate);
+    }
+
+    private UnitController FindBestTarget()
+    {
         UnitController bestTarget = null;
         int bestPriority = int.MaxValue;
         float bestDistSqr = float.MaxValue;
 
         foreach (var unit in candidateUnits)
         {
+            if (unit == null) continue;
+
             int priority = GetLightFastPriority(unit);
             float distSqr = (unit.transform.position - transform.position).sqrMagnitude;
 
@@ -34,15 +56,16 @@ public class TorretaCentinelaTurret : DefenseTurret
             }
         }
 
-        if (bestTarget != null)
-        {
-            if (!TrySpawnProjectile(bestTarget, attackDamage, ProjectileTrajectoryMode.Direct, projectileSpeedMultiplier, 0f))
-            {
-                DamageUnit(bestTarget, attackDamage);
-            }
+        return bestTarget;
+    }
 
-            fireCooldownTimer = 1f / Mathf.Max(0.1f, fireRate);
-        }
+    private void AimRigAt(Vector3 targetWorldPos)
+    {
+        if (visualRig == null) return;
+
+        float aimY = visualRig.yawPivot != null ? visualRig.yawPivot.position.y : targetWorldPos.y;
+        Vector3 aimPoint = new Vector3(targetWorldPos.x, aimY, targetWorldPos.z);
+        visualRig.AimAt(aimPoint, Time.deltaTime);
     }
 
     private int GetLightFastPriority(UnitController unit)

@@ -14,12 +14,33 @@ public abstract class DefenseTurret : MonoBehaviour
     [Header("Proyectil (Opcional)")]
     public GameObject projectilePrefab;
 
+    protected TurretVisualRig visualRig;
     protected float fireCooldownTimer = 0f;
     protected readonly List<UnitController> candidateUnits = new List<UnitController>();
     private static readonly Collider[] overlapBuffer = new Collider[64];
 
+    protected virtual void Awake()
+    {
+        RefreshVisualRig();
+    }
+
+    public void RefreshVisualRig()
+    {
+        visualRig = GetComponentInChildren<TurretVisualRig>(true);
+
+        if (firePoint == null && visualRig != null)
+            firePoint = visualRig.GetFireOrigin();
+
+        if (firePoint == null)
+        {
+            Transform found = FindChildRecursive(transform, "FirePoint");
+            if (found != null) firePoint = found;
+        }
+    }
+
     public virtual void InitializeFromData(BuildingItemSO data)
     {
+        if (visualRig == null) RefreshVisualRig();
         if (data == null) return;
 
         if (data.attackRange > 0f) attackRange = data.attackRange;
@@ -32,9 +53,7 @@ public abstract class DefenseTurret : MonoBehaviour
     protected virtual void Update()
     {
         if (fireCooldownTimer > 0f)
-        {
             fireCooldownTimer -= Time.deltaTime;
-        }
 
         CollectUnitsInRange();
         if (candidateUnits.Count == 0)
@@ -46,7 +65,11 @@ public abstract class DefenseTurret : MonoBehaviour
         ExecuteTurretBehavior();
     }
 
-    protected virtual void OnNoUnitsInRange() { }
+    protected virtual void OnNoUnitsInRange()
+    {
+        if (visualRig != null)
+            visualRig.ReturnToIdle(Time.deltaTime);
+    }
 
     protected void CollectUnitsInRange()
     {
@@ -69,9 +92,7 @@ public abstract class DefenseTurret : MonoBehaviour
             if (dist < minAttackRange || dist > attackRange) continue;
 
             if (uniqueUnits.Add(unit))
-            {
                 candidateUnits.Add(unit);
-            }
         }
     }
 
@@ -97,16 +118,36 @@ public abstract class DefenseTurret : MonoBehaviour
         var pool = ServiceLocator.Get<TurretProjectilePool>();
         if (pool == null) return false;
 
+        if (firePoint == null && visualRig != null)
+            firePoint = visualRig.GetFireOrigin();
+
         Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position + Vector3.up * 1.2f;
         TurretProjectile proj = pool.Spawn(projectilePrefab, spawnPos, Quaternion.identity, target, damage);
         if (proj == null) return false;
 
         proj.ConfigureTrajectory(mode, speedMult, arcHeight);
         if (splashRad > 0f && splashDmg > 0f)
-        {
             proj.ConfigureSplash(splashRad, splashDmg, unitLayer);
-        }
 
         return true;
+    }
+
+    protected void PlayFireVisuals()
+    {
+        if (visualRig != null)
+            visualRig.PlayFireEffects();
+    }
+
+    private static Transform FindChildRecursive(Transform parent, string targetName)
+    {
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Transform child = parent.GetChild(i);
+            if (child.name == targetName) return child;
+
+            Transform nested = FindChildRecursive(child, targetName);
+            if (nested != null) return nested;
+        }
+        return null;
     }
 }
